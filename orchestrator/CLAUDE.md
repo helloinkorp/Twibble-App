@@ -7,17 +7,22 @@
 
 ## Development Rules
 - **NO Frameworks**: Vanilla HTML/CSS/JS only
+- **ES6 Module System**: Use proper import/export, avoid window object patterns
+- **Unified Components**: Use createWordChip, NavigationManager, ChipManager classes from established modules
+- **Component Integration**: Import from proper file paths (utils/word-chip.js, js/navigation.js, components/chips.js)
 - **Mobile-First**: 320px minimum, 44px touch targets
 - **Component Isolation**: Build/test in showcase.html first
-- **Service Layer**: No direct localStorage from components
+- **Service Layer**: No direct localStorage from components, use ChipManager for chip state management
 - **Progressive Sections**: Multi-section pages, not separate HTML files
 - **Design System Compliance**: All UI must follow Design_system.md specifications exactly
 
 ## Quality Gates
 - Tests must pass before commits
+- **ES6 Module Compliance**: No window object patterns, proper import/export usage
 - All assets need fallback handling
 - Session recovery required
 - Cross-browser compatibility mandatory
+- **Component Architecture**: Use unified ChipManager and createWordChip APIs
 - **Design System Validation**: All components must comply with Design_system.md standards before deployment
 
 ## File Structure

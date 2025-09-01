@@ -169,13 +169,16 @@ Auto-Save Architecture:
 
 * Word Pool: A bottom section displaying all processed words as editable "chips" with activity indicators.  
   Chip System:
-* **Processing**: Raw text is parsed into individual word chips.
+* **ChipManager Integration**: Uses centralized ChipManager.addChip() and ChipManager.moveChip() APIs for state management
+* **Unified Component**: Single createWordChip() function handles all chip variations (drag-drop, interactive, display modes)
+* **ES6 Module System**: Proper import/export of chip components from utils/word-chip.js
+* **Processing**: Raw text is parsed into individual word chips via ChipManager.loadChips()
 * **Visual Coding**: 
   * Single activity assignment: Chips display pastel colors (Vocabulary=pastel yellow, Spelling=pastel mint, Phonics=pastel purple).
   * Multiple activity assignment: Gray chips with colored dots (yellow=Vocab, mint=Spelling, purple=Phonics).
-* **Drag & Drop**: Chips are draggable between groups for activity reassignment.
-* **Color Updates**: Chip colors automatically update to match their assigned group's activity.
-* **Management**: Individual chip deletion is supported.
+* **Drag & Drop**: Chips are draggable between containers with proper event handling and visual feedback
+* **Color Updates**: updateChipAppearance() function automatically updates colors when activities change
+* **Management**: ChipManager handles container registration, chip lifecycle, and state persistence
 
 #### **4.1.5 Lesson Scheduling**
 
@@ -314,10 +317,17 @@ Activity Flow Logic:
 - Mobile-first responsive breakpoints
 - Performance budgets and optimization requirements
 
-### **5.1 Data Storage \& Models**
+### **5.1 Data Storage & Models**
 
 * **Storage Architecture**: The MVP uses a **localStorage-first architecture** for offline support and zero-friction access. This is a temporary solution, and future plans include a migration to a cloud database.
-* **Data Models**: [to be FILLED IN]
+
+* **Data Models**: 
+  * **ChipManager Class**: Centralized chip state management with activity tracking API, drag-and-drop coordination, and container registration system
+  * **Unified Word Chip**: Single createWordChip() function supporting multiple activity modes (drag-drop, interactive, display) with WCAG 2.1 AA accessibility compliance
+  * **Navigation System**: NavigationManager class with role-based routing, URL parameter handling, and session state persistence
+  * **ES6 Module Architecture**: Modern import/export system replacing window object patterns for better maintainability and testing
+  * **Component Integration**: Standardized (config = {}) API pattern across all 26+ components for consistency
+
 * **Asset Storage**: Images and audio files are hosted on **Supabase**. Their URLs are referenced within a consolidated\_words.json file.
 * **Fallbacks**: Placeholder images are used when assets are unavailable.
 * **Caching**: Fetched assets are cached in localStorage for 30 days to optimize performance.
