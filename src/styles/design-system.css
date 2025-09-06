@@ -439,6 +439,7 @@ li {
   background: var(--color-card-bg);
   border-color: var(--color-gray-400);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 .card-hover:focus {
@@ -500,6 +501,13 @@ li {
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(217, 119, 6, 0.15);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(217, 119, 6, 0.1);
 }
 
 /* Secondary Button - Default Style (Black Border + Black Text) */
@@ -512,6 +520,13 @@ li {
 .btn-secondary:hover:not(:disabled) {
   background: var(--color-black);
   color: var(--color-white);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 /* Tertiary Button - Text Only */
@@ -792,18 +807,18 @@ select {
 .word-chip {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-size: 9px;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: var(--font-weight-medium);
   border: 1px solid transparent;
   cursor: grab;
   transition: all var(--transition-fast);
   user-select: none;
-  min-height: auto;
+  min-height: 32px;
   position: relative;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .word-chip:active {
