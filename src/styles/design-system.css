@@ -80,9 +80,27 @@
   
   /* Semantic Colors (Reduced) */
   --color-success: #10B981;           /* Success states */
+  --color-success-hover: #059669;     /* Success hover states */
+  --color-success-light: #F0FDF4;     /* Light success background */
+  --color-success-border: #BBF7D0;    /* Success border color */
+  --color-success-text: #166534;      /* Success text color */
   --color-warning: #F59E0B;           /* Warning states */
+  --color-warning-light: #FEF3CD;     /* Light warning background */
   --color-error: #EF4444;             /* Error states */
+  --color-error-hover: #DC2626;       /* Error hover states */
+  --color-error-light: #FEF2F2;       /* Light error background */
+  --color-error-border: #FECACA;      /* Error border color */
+  --color-error-text: #991B1B;        /* Error text color */
+  --color-error-text-dark: #7F1D1D;   /* Dark error text color */
   --color-info: #3B82F6;              /* Info states */
+  
+  /* Temporary State Colors for Create Lesson */
+  --color-vocab-temp: #FEF3CD;        /* Brighter yellow for temp state */
+  --color-vocab-temp-border: #F59E0B; /* Temp vocab border */
+  --color-spelling-temp: #D1FAE5;     /* Brighter mint for temp state */
+  --color-spelling-temp-border: #10B981; /* Temp spelling border */
+  --color-phonics-temp: #E9D5FF;      /* Brighter purple for temp state */
+  --color-phonics-temp-border: #A855F7; /* Temp phonics border */
   
   /* Neutral Palette */
   --color-white: #FFFFFF;

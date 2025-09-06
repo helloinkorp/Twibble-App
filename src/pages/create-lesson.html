@@ -280,18 +280,18 @@
         
         /* Temp chip styling - slightly brighter than regular chips for visibility */
         .word-chip.temp-chip.vocabulary {
-            background: #fef3cd; /* Brighter yellow for temp state */
-            border-color: #f59e0b;
+            background: var(--color-vocab-temp); /* Brighter yellow for temp state */
+            border-color: var(--color-vocab-temp-border);
         }
         
         .word-chip.temp-chip.spelling {
-            background: #d1fae5; /* Brighter mint for temp state */
-            border-color: #10b981;
+            background: var(--color-spelling-temp); /* Brighter mint for temp state */
+            border-color: var(--color-spelling-temp-border);
         }
         
         .word-chip.temp-chip.phonics {
-            background: #e9d5ff; /* Brighter purple for temp state */
-            border-color: #a855f7;
+            background: var(--color-phonics-temp); /* Brighter purple for temp state */
+            border-color: var(--color-phonics-temp-border);
         }
         
         .word-group-chip-delete {
@@ -464,7 +464,7 @@
         }
         
         .delete-chip:hover {
-            background: #dc2626;
+            background: var(--color-error-hover);
         }
         
         .empty-state {
@@ -545,6 +545,654 @@
         .file-drop-zone:focus-within {
             outline: 2px solid var(--color-primary);
             outline-offset: 2px;
+        }
+        
+        /* ===== LESSON SCHEDULING STYLES ===== */
+        
+        .scheduling-section {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-gray-200);
+            border-radius: 8px;
+            padding: var(--space-6);
+            margin-top: var(--space-6);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .scheduling-header {
+            margin-bottom: var(--space-6);
+        }
+        
+        .scheduling-title {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin: 0 0 var(--space-2) 0;
+        }
+        
+        .scheduling-description {
+            color: var(--color-gray-600);
+            margin: 0;
+            line-height: 1.5;
+        }
+        
+        /* Day Selection */
+        .day-selection {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        
+        .day-input-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+        
+        .day-input-group .form-label {
+            font-weight: var(--font-weight-medium);
+            margin: 0;
+            white-space: nowrap;
+        }
+        
+        .day-input-group .form-input {
+            width: 100px;
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--color-gray-300);
+            border-radius: 6px;
+            font-size: var(--font-size-base);
+        }
+        
+        .quick-select-buttons {
+            display: flex;
+            gap: var(--space-2);
+        }
+        
+        .quick-day-btn {
+            padding: var(--space-2) var(--space-4);
+            font-size: var(--font-size-sm);
+            min-height: 36px;
+        }
+        
+        /* Day Cards Container */
+        .day-cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+        
+        /* Day Card */
+        .day-card {
+            background: var(--color-background);
+            border: 1px solid var(--color-gray-200);
+            border-radius: 8px;
+            padding: var(--space-4);
+            transition: box-shadow 0.2s ease;
+        }
+        
+        .day-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        
+        .day-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-3);
+            border-bottom: 1px solid var(--color-gray-200);
+        }
+        
+        .day-title {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin: 0;
+        }
+        
+        .day-stats {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+            align-items: flex-end;
+        }
+        
+        .stat-item {
+            font-size: var(--font-size-sm);
+            padding: var(--space-1) var(--space-2);
+            border-radius: 4px;
+            font-weight: var(--font-weight-medium);
+            white-space: nowrap;
+        }
+        
+        .stat-item.new-words {
+            background: var(--color-black);
+            color: var(--color-white);
+        }
+        
+        .stat-item.review-words {
+            background: var(--color-gray-100);
+            color: var(--color-gray-700);
+        }
+        
+        .stat-item.review-only {
+            background: var(--color-blue-100);
+            color: var(--color-blue-700);
+        }
+        
+        .stat-item.total-words {
+            background: var(--color-gray-50);
+            color: var(--color-gray-900);
+            font-weight: var(--font-weight-semibold);
+        }
+        
+        /* Day Card Content */
+        .day-card-content {
+            min-height: 120px;
+        }
+        
+        .word-section {
+            margin-bottom: var(--space-4);
+        }
+        
+        .word-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-gray-700);
+            margin: 0 0 var(--space-2) 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .word-chips-container[data-day] {
+            min-height: 60px;
+            padding: var(--space-3);
+            border: 2px dashed var(--color-gray-200);
+            border-radius: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+            transition: all 0.2s ease;
+        }
+        
+        .word-chips-container[data-day].drag-over {
+            border-color: var(--color-primary);
+            background: var(--color-primary-light);
+        }
+        
+        .word-chips-container[data-day]:empty::before {
+            content: 'Drop words here';
+            color: var(--color-gray-500);
+            font-style: italic;
+            font-size: var(--font-size-sm);
+        }
+        
+        /* Schedule Word Chips */
+        .schedule-word-chip {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            background: var(--color-background);
+            border: 1px solid var(--color-gray-300);
+            border-radius: 4px;
+            padding: 2px 4px;
+            font-size: 9px;
+            font-weight: var(--font-weight-medium);
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+            line-height: 1;
+            max-width: 150px;
+        }
+        
+        .schedule-word-chip:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .schedule-word-chip:active,
+        .schedule-word-chip.dragging {
+            cursor: grabbing;
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+            z-index: 100;
+        }
+        
+        .schedule-word-chip.new {
+            border-color: var(--color-black);
+            background: var(--color-black);
+        }
+        
+        .schedule-word-chip.review {
+            border-color: var(--color-gray-400);
+            background: var(--color-gray-50);
+        }
+        
+        .word-text {
+            font-weight: var(--font-weight-semibold);
+            font-size: var(--font-size-base);
+            margin-bottom: var(--space-1);
+        }
+        
+        .schedule-word-chip.new .word-text {
+            color: var(--color-white);
+        }
+        
+        .schedule-word-chip.new .activities-text {
+            color: var(--color-gray-300);
+        }
+        
+        .schedule-word-chip.review .word-text {
+            color: var(--color-gray-600);
+        }
+        
+        .activities-text {
+            font-size: 8px;
+            color: var(--color-gray-500);
+            text-transform: capitalize;
+        }
+        
+        /* Empty Day State */
+        .empty-day {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-6);
+            text-align: center;
+            color: var(--color-gray-500);
+        }
+        
+        .empty-day .material-symbols-outlined {
+            font-size: 2rem;
+            margin-bottom: var(--space-2);
+            opacity: 0.5;
+        }
+        
+        .empty-day p {
+            margin: 0;
+            font-style: italic;
+        }
+        
+        /* Scheduling Actions */
+        .scheduling-actions {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-4);
+            margin-top: var(--space-6);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--color-gray-200);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .day-cards-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .day-selection {
+                align-items: flex-start;
+            }
+            
+            .quick-select-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .scheduling-actions {
+                flex-direction: column;
+            }
+            
+            .day-input-group {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-2);
+            }
+            
+            .day-input-group .form-input {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+        
+        /* Touch Targets for Mobile */
+        @media (max-width: 768px) {
+            .schedule-word-chip {
+                min-height: 44px;
+                padding: 8px 12px;
+            }
+            
+            .quick-day-btn {
+                min-height: 44px;
+                padding: var(--space-3) var(--space-4);
+            }
+        }
+
+        /* ===== LESSON SUMMARY SHARING STYLES ===== */
+
+        .summary-section {
+            background: var(--color-card-bg);
+            border: 1px solid var(--color-gray-200);
+            border-radius: 8px;
+            padding: var(--space-8) var(--space-6);
+            margin: var(--space-8) 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-header {
+            margin-bottom: var(--space-6);
+            text-align: center;
+        }
+
+        .summary-title {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .summary-description {
+            color: var(--color-gray-600);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Editable lesson title */
+        .lesson-title-section {
+            margin-bottom: var(--space-8);
+        }
+
+        .lesson-title-label {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin-bottom: var(--space-2);
+            display: block;
+        }
+
+        .lesson-title-input {
+            width: 100%;
+            padding: var(--space-3);
+            border: 1px solid var(--color-gray-300);
+            border-radius: var(--border-radius);
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-medium);
+            background: var(--color-white);
+            transition: border-color var(--transition-base);
+        }
+
+        .lesson-title-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        /* Statistics display */
+        .lesson-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-8);
+        }
+
+        .stat-card {
+            background: var(--color-gray-50);
+            border: 1px solid var(--color-gray-200);
+            border-radius: var(--border-radius);
+            padding: var(--space-4);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .stat-label {
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-600);
+            margin: var(--space-1) 0 0 0;
+        }
+
+        /* Sharing section */
+        .sharing-section {
+            margin-bottom: var(--space-8);
+        }
+
+        .sharing-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-6);
+        }
+
+        @media (min-width: 768px) {
+            .sharing-grid {
+                grid-template-columns: 250px 1fr;
+                align-items: start;
+                gap: var(--space-8);
+            }
+            
+            .share-url-section {
+                justify-self: end;
+                max-width: 500px;
+                width: 100%;
+            }
+        }
+
+        /* QR Code section */
+        .qr-section {
+            text-align: center;
+        }
+
+        .qr-label {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin-bottom: var(--space-3);
+        }
+
+        .qr-container {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border: 1px solid var(--color-gray-200);
+            border-radius: var(--border-radius);
+            background: var(--color-white);
+        }
+
+        .qr-code-canvas {
+            border: 1px solid var(--color-gray-100);
+            border-radius: var(--border-radius-sm);
+        }
+
+        .qr-download-btn {
+            font-size: var(--font-size-sm);
+            padding: var(--space-2) var(--space-3);
+            background: transparent;
+            border: 1px solid var(--color-gray-300);
+            border-radius: var(--border-radius-sm);
+            color: var(--color-gray-700);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .qr-download-btn:hover {
+            background: var(--color-gray-100);
+            border-color: var(--color-gray-400);
+        }
+
+        /* Share URL section */
+        .share-url-section {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .share-url-label {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+        }
+
+        .share-url-container {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .share-url-input {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            padding: var(--space-3);
+            border: 1px solid var(--color-gray-300);
+            border-radius: var(--border-radius);
+            font-family: var(--font-family-body);
+            font-size: var(--font-size-sm);
+            background: var(--color-gray-50);
+            color: var(--color-gray-700);
+            cursor: text;
+        }
+
+        .share-url-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .copy-btn {
+            min-height: 44px;
+            padding: var(--space-3) var(--space-4);
+            background: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            border-radius: var(--border-radius);
+            color: var(--color-white);
+            font-family: var(--font-family-buttons);
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover:not(:disabled) {
+            background: var(--color-primary-hover);
+            border-color: var(--color-primary-hover);
+        }
+
+        .copy-btn.success {
+            background: var(--color-success);
+            border-color: var(--color-success);
+        }
+
+        .copy-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* Action buttons */
+        .summary-actions {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .summary-actions .btn {
+            min-height: 44px;
+            padding: var(--space-3) var(--space-6);
+        }
+
+        .test-student-btn {
+            background: transparent;
+            border: 1px solid var(--color-black);
+            color: var(--color-black);
+        }
+
+        .test-student-btn:hover:not(:disabled) {
+            background: var(--color-black);
+            color: var(--color-white);
+        }
+
+        /* Success message */
+        .success-message {
+            background: var(--color-success-light);
+            border: 1px solid var(--color-success-border);
+            border-radius: var(--border-radius);
+            padding: var(--space-3) var(--space-4);
+            color: var(--color-success-text);
+            font-size: var(--font-size-sm);
+            margin-bottom: var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .success-message.hidden {
+            display: none;
+        }
+
+        /* Worksheet Generator placeholder */
+        .worksheet-section {
+            margin-top: var(--space-8);
+            padding: var(--space-6);
+            background: var(--color-card-bg-soft);
+            border: 1px dashed var(--color-gray-300);
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .worksheet-title {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-black);
+            margin: 0 0 var(--space-2) 0;
+        }
+
+        .worksheet-description {
+            color: var(--color-gray-600);
+            font-size: var(--font-size-sm);
+            margin: 0;
+        }
+
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+            .summary-section {
+                padding: var(--space-6) var(--space-4);
+            }
+            
+            .lesson-stats {
+                grid-template-columns: 1fr;
+                gap: var(--space-3);
+            }
+            
+            .share-url-container {
+                flex-direction: column;
+            }
+            
+            .summary-actions {
+                flex-direction: column;
+            }
+            
+            .summary-actions .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -810,8 +1458,181 @@
                 </div>
             </div>
 
+            <!-- Lesson Scheduling Section -->
+            <div class="scheduling-section" id="schedulingSection" style="display: none;">
+                <div class="scheduling-header">
+                    <h2 class="scheduling-title">Lesson Scheduling</h2>
+                    <p class="scheduling-description">
+                        Distribute your words across lesson days. Day 1 gets 40% of words, with the remainder distributed using exponential decay.
+                    </p>
+                </div>
+
+                <div class="day-selection">
+                    <div class="day-input-group">
+                        <label for="totalDaysInput" class="form-label">Number of Days:</label>
+                        <input type="number" id="totalDaysInput" class="form-input" min="1" max="10" value="5">
+                    </div>
+                    <div class="quick-select-buttons">
+                        <button type="button" class="btn btn-outline quick-day-btn" data-days="3">3 Days</button>
+                        <button type="button" class="btn btn-outline quick-day-btn" data-days="5">5 Days</button>
+                        <button type="button" class="btn btn-outline quick-day-btn" data-days="7">7 Days</button>
+                    </div>
+                </div>
+
+                <div class="day-cards-container" id="dayCardsContainer">
+                    <!-- Day cards will be dynamically generated here -->
+                </div>
+
+                <div class="scheduling-actions">
+                    <button type="button" class="btn btn-secondary" id="resetScheduleBtn">
+                        Reset Schedule
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="continueToSummaryBtn">
+                        Continue to Summary
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lesson Summary and Sharing Section -->
+            <div class="summary-section" id="summarySection" style="display: none;">
+                <div class="summary-header">
+                    <h2 class="summary-title">Lesson Summary & Sharing</h2>
+                    <p class="summary-description">
+                        Your lesson is ready! Share it with students using the QR code or URL below.
+                    </p>
+                </div>
+
+                <!-- Success message -->
+                <div id="publishSuccessMessage" class="success-message hidden">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>Lesson published successfully and ready to share!</span>
+                </div>
+
+                <!-- Editable lesson title -->
+                <div class="lesson-title-section">
+                    <label class="lesson-title-label" for="finalLessonTitle">
+                        Lesson Title
+                    </label>
+                    <input 
+                        type="text" 
+                        id="finalLessonTitle" 
+                        class="lesson-title-input"
+                        placeholder="Enter lesson title..."
+                        maxlength="100"
+                    >
+                </div>
+
+                <!-- Lesson statistics -->
+                <div class="lesson-stats" id="lessonStats">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+
+                <!-- Publish Confirmation Button -->
+                <div class="publish-confirmation" id="publishConfirmation">
+                    <button 
+                        type="button" 
+                        class="btn btn-secondary publish-lesson-btn" 
+                        id="publishLessonBtn"
+                        aria-label="Publish lesson and generate sharing links"
+                    >
+                        <span class="material-symbols-outlined">publish</span>
+                        Publish Lesson
+                    </button>
+                    <p class="publish-confirmation-text">
+                        Once published, you'll receive a shareable link and QR code to distribute to students.
+                    </p>
+                </div>
+
+                <!-- Sharing section -->
+                <div class="sharing-section">
+                    <div class="sharing-grid">
+                        <!-- QR Code section -->
+                        <div class="qr-section">
+                            <div class="qr-label">QR Code</div>
+                            <div class="qr-container">
+                                <canvas 
+                                    id="qrCodeCanvas" 
+                                    class="qr-code-canvas"
+                                    width="200" 
+                                    height="200"
+                                    aria-label="QR Code for lesson sharing"
+                                >
+                                </canvas>
+                                <button 
+                                    type="button" 
+                                    class="qr-download-btn" 
+                                    id="downloadQRBtn"
+                                    aria-label="Download QR code as PNG"
+                                >
+                                    Download PNG
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Share URL section -->
+                        <div class="share-url-section">
+                            <label class="share-url-label" for="shareUrl">
+                                Share URL
+                            </label>
+                            <div class="share-url-container">
+                                <input 
+                                    type="text" 
+                                    id="shareUrl" 
+                                    class="share-url-input"
+                                    readonly
+                                    placeholder="Share URL will appear here..."
+                                    aria-label="Shareable lesson URL"
+                                >
+                                <button 
+                                    type="button" 
+                                    class="copy-btn" 
+                                    id="copyUrlBtn"
+                                    aria-label="Copy share URL to clipboard"
+                                >
+                                    <span class="material-symbols-outlined">content_copy</span>
+                                    <span class="copy-btn-text">Copy</span>
+                                </button>
+                            </div>
+                            <div class="creation-date" style="margin-top: var(--space-2); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                                Created: <span id="creationDate"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="summary-actions">
+                    <button 
+                        type="button" 
+                        class="btn test-student-btn" 
+                        id="testStudentBtn"
+                        aria-label="Open lesson in new tab to test student experience"
+                    >
+                        <span class="material-symbols-outlined">launch</span>
+                        Test as Student
+                    </button>
+                    <button 
+                        type="button" 
+                        class="btn btn-secondary" 
+                        id="createNewLessonBtn"
+                        aria-label="Create another new lesson"
+                    >
+                        <span class="material-symbols-outlined">add</span>
+                        Create New Lesson
+                    </button>
+                </div>
+
+                <!-- Worksheet Generator placeholder -->
+                <div class="worksheet-section">
+                    <h3 class="worksheet-title">Worksheet Generator</h3>
+                    <p class="worksheet-description">
+                        Printable worksheets and activities for this lesson will be available in future updates.
+                    </p>
+                </div>
+            </div>
+
             <!-- Scheduling Preview (Placeholder) -->
-            <div class="scheduling-preview">
+            <div class="scheduling-preview" id="schedulingPreview">
                 <h3 style="margin: 0 0 var(--space-3) 0; font-family: var(--font-family-headers); font-size: var(--font-size-lg);">
                     Lesson Scheduling
                 </h3>
@@ -825,7 +1646,7 @@
                 <button type="button" class="btn btn-secondary" id="saveDraftBtn">
                     Save Draft
                 </button>
-                <button type="button" class="btn btn-primary" id="continueBtn" disabled>
+                <button type="button" class="btn btn-secondary" id="continueBtn" disabled>
                     Continue to Scheduling
                 </button>
             </div>
@@ -1787,10 +2608,12 @@
 
             if (continueBtn) {
                 continueBtn.addEventListener('click', () => {
-                    // Placeholder for scheduling functionality
-                    alert('Scheduling functionality will be available in the next phase.');
+                    showSchedulingSection();
                 });
             }
+            
+            // Initialize scheduling section event handlers
+            initializeSchedulingEventHandlers();
         }
 
         // Word parsing functionality
@@ -1959,8 +2782,1011 @@
             return draftId;
         }
 
+        // ===== LESSON SCHEDULING SYSTEM =====
+        
+        let currentSchedule = {}; // Stores the word distribution across days
+        let totalSchedulingDays = 5; // Default number of days
+        
+        // Show scheduling section and hide preview
+        function showSchedulingSection() {
+            console.log('=== SHOWING SCHEDULING SECTION ===');
+            
+            // Get all words from ChipManager
+            const allChips = chipManager.getAllChips();
+            const allWords = [];
+            
+            // Flatten all word groups into a single array
+            Object.entries(allChips).forEach(([groupId, words]) => {
+                words.forEach(wordData => {
+                    // FIXED: ChipManager.getAllChips() returns activities as ARRAY, not object
+                    // Extract activities - they're already in correct array format from ChipManager
+                    const activities = Array.isArray(wordData.activities) ? wordData.activities : ['vocabulary'];
+                    
+                    allWords.push({
+                        word: wordData.word,
+                        group: groupId,
+                        activities: activities // Use activities directly since ChipManager provides correct format
+                    });
+                });
+            });
+            
+            console.log(`Found ${allWords.length} total words for scheduling:`, allWords);
+            
+            if (allWords.length === 0) {
+                alert('Please add some words before scheduling the lesson.');
+                return;
+            }
+            
+            // Hide preview and continue sections
+            document.getElementById('schedulingPreview').style.display = 'none';
+            document.querySelector('.continue-section').style.display = 'none';
+            
+            // Show scheduling section
+            document.getElementById('schedulingSection').style.display = 'block';
+            
+            // Calculate and render initial distribution
+            calculateAndRenderSchedule(allWords, totalSchedulingDays);
+            
+            // Scroll to scheduling section
+            document.getElementById('schedulingSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Calculate word distribution using PRD algorithm
+        function calculateWordDistribution(words, totalDays) {
+            console.log(`=== CALCULATING WORD DISTRIBUTION (NEW ALGORITHM) ===`);
+            console.log(`Total words: ${words.length}, Total days: ${totalDays}`);
+            
+            if (totalDays < 1 || words.length === 0) {
+                return {};
+            }
+            
+            const distribution = {};
+            const totalWords = words.length;
+            
+            // Initialize all days
+            for (let day = 1; day <= totalDays; day++) {
+                distribution[day] = {
+                    newWords: [],
+                    reviewWords: []
+                };
+            }
+            
+            if (totalDays === 1) {
+                // Special case: all words go to day 1
+                distribution[1].newWords = [...words];
+                console.log(`Single day: All ${totalWords} words assigned to Day 1`);
+            } else {
+                // NEW ALGORITHM: FRONT-LOADING WITH WORD CONSERVATION
+                
+                // Step 1: Day 1 gets 40% of words (front-loaded learning)
+                const day1Count = Math.floor(totalWords * 0.4);
+                distribution[1].newWords = words.slice(0, day1Count);
+                console.log(`Day 1: ${day1Count} words (40% of ${totalWords})`);
+                
+                // Step 2: Calculate remaining words and distribution days
+                let remainingWords = totalWords - day1Count;
+                const distributionDays = totalDays - 1; // Exclude final day (review-only)
+                console.log(`Remaining: ${remainingWords} words for ${distributionDays - 1} middle days`);
+                
+                // Step 3: Distribute remaining words with FRONT-LOADING constraint
+                // Each day must have <= previous day's count
+                let wordIndex = day1Count;
+                let previousDayCount = day1Count;
+                
+                for (let day = 2; day <= distributionDays; day++) {
+                    if (remainingWords === 0) {
+                        // No more words to distribute
+                        console.log(`Day ${day}: 0 words (no remaining words)`);
+                        continue;
+                    }
+                    
+                    // Calculate max words this day can have (front-loading constraint)
+                    const remainingDaysAfterThis = distributionDays - day;
+                    
+                    // Ensure we don't exceed previous day count AND distribute fairly
+                    let maxWordsThisDay = Math.min(
+                        previousDayCount,  // Front-loading constraint
+                        remainingWords - remainingDaysAfterThis  // Leave at least 1 word per remaining day
+                    );
+                    
+                    // Ensure at least 1 word per remaining day if possible
+                    if (remainingDaysAfterThis > 0 && maxWordsThisDay < 1) {
+                        maxWordsThisDay = Math.min(1, remainingWords);
+                    }
+                    
+                    // Assign words to this day
+                    const wordsThisDay = Math.max(0, maxWordsThisDay);
+                    
+                    for (let i = 0; i < wordsThisDay && wordIndex < totalWords; i++) {
+                        distribution[day].newWords.push(words[wordIndex]);
+                        wordIndex++;
+                        remainingWords--;
+                    }
+                    
+                    console.log(`Day ${day}: ${distribution[day].newWords.length} words (max allowed: ${maxWordsThisDay}, remaining: ${remainingWords})`);
+                    previousDayCount = distribution[day].newWords.length;
+                }
+                
+                // Step 4: CRITICAL - Ensure ALL words are distributed
+                // If any words remain, distribute them while respecting front-loading
+                if (remainingWords > 0) {
+                    console.log(`⚠️  WORD CONSERVATION: ${remainingWords} words still unassigned, distributing with front-loading constraint`);
+                    
+                    // Find the highest day that can accept more words without violating front-loading
+                    for (let day = distributionDays; day >= 1 && remainingWords > 0; day--) {
+                        const currentDayCount = distribution[day].newWords.length;
+                        const previousDayCount = day === 1 ? Infinity : distribution[day - 1].newWords.length;
+                        const nextDayCount = day === distributionDays ? 0 : distribution[day + 1].newWords.length;
+                        
+                        // Can add words if it doesn't violate front-loading (current <= previous AND current >= next)
+                        const maxAllowed = Math.min(previousDayCount, currentDayCount + remainingWords);
+                        const canAdd = maxAllowed - currentDayCount;
+                        const shouldAdd = Math.min(canAdd, remainingWords);
+                        
+                        if (shouldAdd > 0 && currentDayCount + shouldAdd >= nextDayCount) {
+                            for (let i = 0; i < shouldAdd && wordIndex < totalWords; i++) {
+                                distribution[day].newWords.push(words[wordIndex]);
+                                wordIndex++;
+                                remainingWords--;
+                            }
+                            console.log(`Added ${shouldAdd} words to Day ${day} (now has ${distribution[day].newWords.length})`);
+                        }
+                    }
+                    
+                    // If still words remaining, add to Day 1 as last resort
+                    if (remainingWords > 0) {
+                        console.log(`Adding final ${remainingWords} words to Day 1 as last resort`);
+                        for (let i = 0; i < remainingWords && wordIndex < totalWords; i++) {
+                            distribution[1].newWords.push(words[wordIndex]);
+                            wordIndex++;
+                        }
+                    }
+                }
+                
+                // Step 5: Final day is always review-only (0 new words)
+                console.log(`Day ${totalDays}: 0 words (review-only)`);
+                
+                // Step 6: Validate word conservation
+                const totalDistributedWords = Object.values(distribution)
+                    .reduce((sum, day) => sum + day.newWords.length, 0);
+                
+                if (totalDistributedWords !== totalWords) {
+                    console.error(`❌ WORD CONSERVATION FAILED: Expected ${totalWords}, got ${totalDistributedWords}`);
+                    throw new Error(`Word conservation failed: ${totalDistributedWords}/${totalWords} words distributed`);
+                } else {
+                    console.log(`✅ WORD CONSERVATION: All ${totalWords} words successfully distributed`);
+                }
+                
+                // Step 7: Validate front-loading constraint
+                let frontLoadingValid = true;
+                for (let day = 2; day <= totalDays - 1; day++) {
+                    const currentCount = distribution[day].newWords.length;
+                    const previousCount = distribution[day - 1].newWords.length;
+                    
+                    if (currentCount > previousCount) {
+                        console.error(`❌ FRONT-LOADING VIOLATION: Day ${day} has ${currentCount} words, Day ${day-1} has ${previousCount}`);
+                        frontLoadingValid = false;
+                    }
+                }
+                
+                if (frontLoadingValid) {
+                    console.log(`✅ FRONT-LOADING: Constraint satisfied (monotonically non-increasing)`);
+                } else {
+                    throw new Error('Front-loading constraint violated');
+                }
+            }
+            
+            // Add review logic: words learned on Day X are reviewed on Day X and all days thereafter
+            for (let day = 1; day <= totalDays; day++) {
+                for (let reviewDay = day; reviewDay <= totalDays; reviewDay++) {
+                    // Include same-day review: words are reviewed starting from their introduction day
+                    distribution[reviewDay].reviewWords.push(...distribution[day].newWords);
+                }
+            }
+            
+            console.log('✅ ALGORITHM COMPLETE - Final distribution:', distribution);
+            return distribution;
+        }
+        
+        // Calculate and render the schedule
+        function calculateAndRenderSchedule(words, days) {
+            currentSchedule = calculateWordDistribution(words, days);
+            totalSchedulingDays = days;
+            renderDayCards();
+        }
+        
+        // Render day cards showing word allocations
+        function renderDayCards() {
+            console.log('=== RENDERING DAY CARDS ===');
+            const container = document.getElementById('dayCardsContainer');
+            container.innerHTML = '';
+            
+            for (let day = 1; day <= totalSchedulingDays; day++) {
+                const dayData = currentSchedule[day] || { newWords: [], reviewWords: [] };
+                const dayCard = createDayCard(day, dayData);
+                container.appendChild(dayCard);
+            }
+            
+            // Initialize drag and drop
+            initializeDragAndDrop();
+        }
+        
+        // Create a day card element
+        function createDayCard(dayNumber, dayData) {
+            const card = document.createElement('div');
+            card.className = 'day-card';
+            card.dataset.day = dayNumber;
+            
+            const isReviewOnly = dayNumber === totalSchedulingDays && totalSchedulingDays > 1;
+            const newWordsCount = dayData.newWords.length;
+            const reviewWordsCount = dayData.reviewWords.length;
+            const totalWords = newWordsCount + reviewWordsCount;
+            
+            card.innerHTML = `
+                <div class="day-card-header">
+                    <h3 class="day-title">Day ${dayNumber}</h3>
+                    <div class="day-stats">
+                        ${isReviewOnly ? 
+                            `<span class="stat-item review-only">Review Only</span>` : 
+                            `<span class="stat-item new-words">${newWordsCount} New</span>`
+                        }
+                        ${reviewWordsCount > 0 ? `<span class="stat-item review-words">${reviewWordsCount} Review</span>` : ''}
+                        <span class="stat-item total-words">Total: ${totalWords}</span>
+                    </div>
+                </div>
+                
+                <div class="day-card-content">
+                    ${!isReviewOnly && newWordsCount > 0 ? `
+                        <div class="word-section new-words-section">
+                            <h4 class="section-title">New Words</h4>
+                            <div class="word-chips-container new-words-container" data-day="${dayNumber}" data-type="new">
+                                ${dayData.newWords.map(wordData => createScheduleWordChip(wordData, 'new')).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${reviewWordsCount > 0 ? `
+                        <div class="word-section review-words-section">
+                            <h4 class="section-title">Review Words</h4>
+                            <div class="word-chips-container review-words-container" data-day="${dayNumber}" data-type="review">
+                                ${dayData.reviewWords.map(wordData => createScheduleWordChip(wordData, 'review')).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${totalWords === 0 ? `
+                        <div class="empty-day">
+                            <span class="material-symbols-outlined">event_available</span>
+                            <p>No words scheduled</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Create a word chip for scheduling display
+        function createScheduleWordChip(wordData, type) {
+            const activitiesText = wordData.activities ? wordData.activities.join(', ') : 'vocabulary';
+            return `
+                <div class="schedule-word-chip ${type}" data-word="${wordData.word}" data-group="${wordData.group}" draggable="true">
+                    <span class="word-text">${wordData.word}</span>
+                    <span class="activities-text">${activitiesText}</span>
+                </div>
+            `;
+        }
+        
+        // Initialize drag and drop functionality
+        function initializeDragAndDrop() {
+            console.log('Initializing drag and drop...');
+            
+            const wordChips = document.querySelectorAll('.schedule-word-chip');
+            const dropContainers = document.querySelectorAll('.word-chips-container[data-day]');
+            
+            // Add drag event listeners to word chips
+            wordChips.forEach(chip => {
+                chip.addEventListener('dragstart', handleDragStart);
+                chip.addEventListener('dragend', handleDragEnd);
+            });
+            
+            // Add drop event listeners to containers
+            dropContainers.forEach(container => {
+                container.addEventListener('dragover', handleDragOver);
+                container.addEventListener('drop', handleDrop);
+                container.addEventListener('dragenter', handleDragEnter);
+                container.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+        
+        let draggedElement = null;
+        
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', e.target.outerHTML);
+        }
+        
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedElement = null;
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+        
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            if (!draggedElement) return;
+            
+            const targetContainer = e.target.closest('.word-chips-container[data-day]');
+            if (!targetContainer) return;
+            
+            const targetDay = parseInt(targetContainer.dataset.day);
+            const targetType = targetContainer.dataset.type; // 'new' or 'review'
+            const sourceDay = parseInt(draggedElement.closest('.day-card').dataset.day);
+            const sourceType = draggedElement.classList.contains('new') ? 'new' : 'review';
+            
+            // Validation: Cannot move to review before introduction
+            if (targetType === 'review' && targetDay < sourceDay && sourceType === 'new') {
+                alert('Cannot review words before they have been introduced.');
+                return;
+            }
+            
+            // Validation: Cannot move review words to new words section
+            if (sourceType === 'review' && targetType === 'new') {
+                alert('Review words cannot be moved to new words section.');
+                return;
+            }
+            
+            // Get word data
+            const wordText = draggedElement.dataset.word;
+            const wordGroup = draggedElement.dataset.group;
+            
+            // Find the word in current schedule
+            let wordData = null;
+            for (let day = 1; day <= totalSchedulingDays; day++) {
+                const found = currentSchedule[day].newWords.find(w => w.word === wordText) ||
+                             currentSchedule[day].reviewWords.find(w => w.word === wordText);
+                if (found) {
+                    wordData = found;
+                    break;
+                }
+            }
+            
+            if (!wordData) return;
+            
+            // Remove word from source
+            if (sourceType === 'new') {
+                currentSchedule[sourceDay].newWords = currentSchedule[sourceDay].newWords.filter(w => w.word !== wordText);
+            } else {
+                currentSchedule[sourceDay].reviewWords = currentSchedule[sourceDay].reviewWords.filter(w => w.word !== wordText);
+            }
+            
+            // Add word to target
+            if (targetType === 'new') {
+                currentSchedule[targetDay].newWords.push(wordData);
+            } else {
+                currentSchedule[targetDay].reviewWords.push(wordData);
+            }
+            
+            // Re-render the affected day cards
+            renderDayCards();
+            
+            console.log(`Moved ${wordText} from Day ${sourceDay} (${sourceType}) to Day ${targetDay} (${targetType})`);
+        }
+        
+        // Initialize scheduling section event handlers
+        function initializeSchedulingEventHandlers() {
+            // Day selection input change
+            const totalDaysInput = document.getElementById('totalDaysInput');
+            if (totalDaysInput) {
+                totalDaysInput.addEventListener('change', (e) => {
+                    const days = parseInt(e.target.value);
+                    if (days >= 1 && days <= 10) {
+                        recalculateSchedule(days);
+                    }
+                });
+            }
+            
+            // Quick select buttons
+            document.querySelectorAll('.quick-day-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const days = parseInt(e.target.dataset.days);
+                    document.getElementById('totalDaysInput').value = days;
+                    recalculateSchedule(days);
+                });
+            });
+            
+            // Reset schedule button
+            const resetBtn = document.getElementById('resetScheduleBtn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                    resetSchedule();
+                });
+            }
+            
+            // Continue to summary button
+            const continueToSummaryBtn = document.getElementById('continueToSummaryBtn');
+            if (continueToSummaryBtn) {
+                continueToSummaryBtn.addEventListener('click', () => {
+                    showSummarySection();
+                });
+            }
+        }
+        
+        // Recalculate schedule with new day count
+        function recalculateSchedule(days) {
+            console.log(`Recalculating schedule for ${days} days`);
+            
+            // Get all words from current schedule
+            const allWords = [];
+            Object.values(currentSchedule).forEach(dayData => {
+                dayData.newWords.forEach(word => {
+                    if (!allWords.find(w => w.word === word.word)) {
+                        allWords.push(word);
+                    }
+                });
+            });
+            
+            calculateAndRenderSchedule(allWords, days);
+        }
+        
+        // Reset schedule to algorithmic distribution
+        function resetSchedule() {
+            console.log('Resetting schedule to algorithmic distribution');
+            
+            // Get all words from ChipManager (fresh data)
+            const allChips = chipManager.getAllChips();
+            const allWords = [];
+            
+            Object.entries(allChips).forEach(([groupId, words]) => {
+                words.forEach(wordData => {
+                    // FIXED: ChipManager.getAllChips() returns activities as ARRAY, not object
+                    // Extract activities - they're already in correct array format from ChipManager
+                    const activities = Array.isArray(wordData.activities) ? wordData.activities : ['vocabulary'];
+                    
+                    allWords.push({
+                        word: wordData.word,
+                        group: groupId,
+                        activities: activities // Use activities directly since ChipManager provides correct format
+                    });
+                });
+            });
+            
+            calculateAndRenderSchedule(allWords, totalSchedulingDays);
+        }
+
+        // ===== LESSON SUMMARY AND SHARING FUNCTIONALITY =====
+        
+        let publishedLessonId = null;
+
+        // Show summary section in preview mode (Phase 1: before publishing)
+        function showSummarySection() {
+            console.log('=== SHOWING SUMMARY SECTION (PREVIEW MODE) ===');
+            
+            // Validate that we have a schedule
+            if (!currentSchedule || Object.keys(currentSchedule).length === 0) {
+                alert('Please complete the lesson scheduling first.');
+                return;
+            }
+
+            // Hide other sections
+            document.getElementById('schedulingSection').style.display = 'none';
+            document.getElementById('schedulingPreview').style.display = 'none';
+            document.querySelector('.continue-section').style.display = 'none';
+
+            // Show summary section
+            document.getElementById('summarySection').style.display = 'block';
+
+            // Show Phase 1: Title input, stats, and publish confirmation
+            showSummaryPreviewPhase();
+            
+            // Initialize event handlers for Phase 1
+            initializeSummaryEventHandlers();
+
+            // Scroll to summary section
+            document.getElementById('summarySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Phase 1: Show lesson preview before publishing
+        function showSummaryPreviewPhase() {
+            console.log('=== PHASE 1: SHOWING LESSON PREVIEW ===');
+            
+            // Update the header text for preview mode
+            const summaryTitle = document.querySelector('.summary-title');
+            const summaryDescription = document.querySelector('.summary-description');
+            summaryTitle.textContent = 'Lesson Summary';
+            summaryDescription.textContent = 'Review your lesson details and publish when ready to share with students.';
+            
+            // Populate lesson stats and title input
+            populateSummaryData();
+            
+            // Show Phase 1 elements
+            document.getElementById('publishConfirmation').style.display = 'block';
+            
+            // Hide Phase 2 elements initially
+            document.getElementById('publishSuccessMessage').style.display = 'none';
+            document.querySelector('.sharing-section').style.display = 'none';
+            document.querySelector('.summary-actions').style.display = 'none';
+        }
+
+        // Phase 2: Publish lesson and show sharing options
+        function confirmAndPublishLesson() {
+            console.log('=== PHASE 2: PUBLISHING LESSON ===');
+            
+            // Read the current title from the input field
+            const titleInput = document.getElementById('finalLessonTitle');
+            const lessonTitle = titleInput.value.trim() || `Lesson - ${new Date().toLocaleDateString()}`;
+            
+            // Update the title in currentSchedule if needed (for consistency)
+            // This ensures the title is saved with the lesson data
+            
+            // Publish the lesson
+            const lessonId = publishLesson();
+            
+            if (!lessonId) {
+                alert('Failed to publish lesson. Please try again.');
+                return;
+            }
+            
+            // Update header for published state
+            const summaryTitle = document.querySelector('.summary-title');
+            const summaryDescription = document.querySelector('.summary-description');
+            summaryTitle.textContent = 'Lesson Summary & Sharing';
+            summaryDescription.textContent = 'Your lesson is ready! Share it with students using the QR code or URL below.';
+            
+            // Hide Phase 1 elements
+            document.getElementById('publishConfirmation').style.display = 'none';
+            
+            // Show Phase 2 elements
+            document.getElementById('publishSuccessMessage').style.display = 'block';
+            document.querySelector('.sharing-section').style.display = 'block';
+            document.querySelector('.summary-actions').style.display = 'block';
+            
+            // Generate share URL and QR code
+            generateShareUrlAndQR();
+            
+            console.log('✅ Lesson published and sharing options displayed');
+        }
+
+        // Publish lesson to localStorage with validation
+        function publishLesson() {
+            console.log('Publishing lesson...');
+            
+            try {
+                // Generate permanent lesson UUID
+                publishedLessonId = generatePermanentLessonId();
+                
+                // Calculate lesson stats
+                const stats = calculateLessonStats();
+                
+                // Get current lesson title or generate default
+                const titleInput = document.getElementById('finalLessonTitle');
+                const defaultTitle = `Lesson - ${new Date().toLocaleDateString()}`;
+                
+                // Create lesson data
+                const lessonData = {
+                    id: publishedLessonId,
+                    title: titleInput.value || defaultTitle,
+                    schedule: currentSchedule,
+                    stats: stats,
+                    createdAt: new Date().toISOString(),
+                    status: 'published'
+                };
+
+                // Store in publishedLessons
+                const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                publishedLessons[publishedLessonId] = lessonData;
+                localStorage.setItem('publishedLessons', JSON.stringify(publishedLessons));
+                
+                // Verify lesson was actually saved
+                const verification = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                if (!verification[publishedLessonId]) {
+                    throw new Error('Failed to save lesson to localStorage');
+                }
+                
+                console.log('✅ Lesson published successfully with ID:', publishedLessonId);
+                return publishedLessonId;
+                
+            } catch (error) {
+                console.error('❌ Failed to publish lesson:', error);
+                publishedLessonId = null;
+                return null;
+            }
+        }
+
+        // Generate permanent lesson UUID
+        function generatePermanentLessonId() {
+            return 'lesson-' + Date.now() + '-' + Math.random().toString(36).substr(2, 12);
+        }
+
+        // Calculate lesson statistics
+        function calculateLessonStats() {
+            // Count unique words only (not duplicated reviews)
+            const uniqueWords = new Set();
+            Object.values(currentSchedule).forEach(day => {
+                (day.newWords || []).forEach(word => {
+                    uniqueWords.add(word.word);
+                });
+            });
+            const totalWords = uniqueWords.size;
+
+            const totalDays = Object.keys(currentSchedule).length;
+            const averageWordsPerDay = Math.round(totalWords / totalDays);
+            const estimatedDuration = Math.round(totalWords * 2.5); // Assume 2.5 minutes per word
+
+            // Activity breakdown (count each unique word only once)
+            const activityBreakdown = {};
+            const processedWords = new Set();
+            Object.values(currentSchedule).forEach(day => {
+                (day.newWords || []).forEach(word => {
+                    if (!processedWords.has(word.word)) {
+                        processedWords.add(word.word);
+                        (word.activities || ['vocabulary']).forEach(activity => {
+                            activityBreakdown[activity] = (activityBreakdown[activity] || 0) + 1;
+                        });
+                    }
+                });
+            });
+
+            return {
+                totalWords,
+                totalDays,
+                averageWordsPerDay,
+                estimatedDuration,
+                activityBreakdown
+            };
+        }
+
+        // Populate summary section with lesson data
+        function populateSummaryData() {
+            const stats = calculateLessonStats();
+            
+            // Set lesson title
+            const titleInput = document.getElementById('finalLessonTitle');
+            titleInput.value = `Lesson - ${new Date().toLocaleDateString()}`;
+            
+            // Set creation date
+            document.getElementById('creationDate').textContent = new Date().toLocaleDateString();
+            
+            // Populate statistics
+            const lessonStats = document.getElementById('lessonStats');
+            lessonStats.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${stats.totalWords}</div>
+                    <div class="stat-label">Total Words</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.estimatedDuration}m</div>
+                    <div class="stat-label">Est. Duration</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.totalDays}</div>
+                    <div class="stat-label">Lesson Days</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${Object.keys(stats.activityBreakdown).length}</div>
+                    <div class="stat-label">Activities</div>
+                </div>
+            `;
+        }
+
+        // Generate share URL and QR code
+        function generateShareUrlAndQR() {
+            // Get current domain
+            const domain = window.location.origin + window.location.pathname.replace('create-lesson.html', '');
+            const shareUrl = `${domain}student-dashboard.html?addLesson=${publishedLessonId}`;
+            
+            // Set share URL
+            document.getElementById('shareUrl').value = shareUrl;
+            
+            // Generate QR code
+            generateQRCode(shareUrl);
+        }
+
+        // QR Code generation using Canvas
+        function generateQRCode(text) {
+            const canvas = document.getElementById('qrCodeCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, 200, 200);
+            
+            // For now, create a simple placeholder pattern
+            // In a real implementation, this would use a proper QR code library
+            createQRCodePattern(ctx, text);
+        }
+
+        // Create QR code pattern (simplified placeholder)
+        function createQRCodePattern(ctx, text) {
+            const size = 200;
+            const moduleSize = size / 25; // 25x25 grid
+            
+            // Fill background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            
+            // Generate a simple pattern based on text hash
+            const hash = simpleHash(text);
+            ctx.fillStyle = '#000000';
+            
+            // Create finder patterns (corners)
+            createFinderPattern(ctx, 0, 0, moduleSize);
+            createFinderPattern(ctx, 18 * moduleSize, 0, moduleSize);
+            createFinderPattern(ctx, 0, 18 * moduleSize, moduleSize);
+            
+            // Create data pattern
+            for (let i = 0; i < 25; i++) {
+                for (let j = 0; j < 25; j++) {
+                    if (!isFinderArea(i, j)) {
+                        const bitIndex = (i * 25 + j) % hash.length;
+                        if (hash.charCodeAt(bitIndex) % 2 === 0) {
+                            ctx.fillRect(i * moduleSize, j * moduleSize, moduleSize, moduleSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Create finder pattern (QR corner squares)
+        function createFinderPattern(ctx, x, y, moduleSize) {
+            // 7x7 finder pattern
+            ctx.fillRect(x, y, 7 * moduleSize, 7 * moduleSize);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x + moduleSize, y + moduleSize, 5 * moduleSize, 5 * moduleSize);
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(x + 2 * moduleSize, y + 2 * moduleSize, 3 * moduleSize, 3 * moduleSize);
+        }
+
+        // Check if position is in finder area
+        function isFinderArea(i, j) {
+            return (i < 9 && j < 9) || (i > 15 && j < 9) || (i < 9 && j > 15);
+        }
+
+        // Simple hash function
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            return Math.abs(hash).toString(36) + str.replace(/[^a-zA-Z0-9]/g, '');
+        }
+
+        // Initialize summary section event handlers
+        function initializeSummaryEventHandlers() {
+            // Publish Lesson confirmation button
+            const publishBtn = document.getElementById('publishLessonBtn');
+            if (publishBtn) {
+                publishBtn.addEventListener('click', confirmAndPublishLesson);
+            }
+            
+            // Copy URL button
+            const copyBtn = document.getElementById('copyUrlBtn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', copyShareUrl);
+            }
+            
+            // Download QR button
+            const downloadBtn = document.getElementById('downloadQRBtn');
+            if (downloadBtn) {
+                downloadBtn.addEventListener('click', downloadQRCode);
+            }
+            
+            // Test as Student button
+            const testBtn = document.getElementById('testStudentBtn');
+            if (testBtn) {
+                testBtn.addEventListener('click', testAsStudent);
+            }
+            
+            // Create New Lesson button
+            const newLessonBtn = document.getElementById('createNewLessonBtn');
+            if (newLessonBtn) {
+                newLessonBtn.addEventListener('click', createNewLesson);
+            }
+            
+            // Lesson title input save (only for real-time updates, actual save happens during publish)
+            const titleInput = document.getElementById('finalLessonTitle');
+            if (titleInput) {
+                titleInput.addEventListener('change', updateLessonTitle);
+                titleInput.addEventListener('blur', updateLessonTitle);
+            }
+        }
+
+        // Copy share URL to clipboard
+        async function copyShareUrl() {
+            const shareUrl = document.getElementById('shareUrl').value;
+            const copyBtn = document.getElementById('copyUrlBtn');
+            const copyBtnText = copyBtn.querySelector('.copy-btn-text');
+            
+            try {
+                // Modern clipboard API
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(shareUrl);
+                } else {
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = shareUrl;
+                    textArea.style.position = 'fixed';
+                    textArea.style.opacity = '0';
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+                
+                // Show success feedback
+                copyBtn.classList.add('success');
+                copyBtnText.textContent = 'Copied!';
+                
+                // Reset after 2 seconds
+                setTimeout(() => {
+                    copyBtn.classList.remove('success');
+                    copyBtnText.textContent = 'Copy';
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Failed to copy URL:', error);
+                alert('Unable to copy URL. Please select and copy manually.');
+            }
+        }
+
+        // Download QR code as PNG
+        function downloadQRCode() {
+            const canvas = document.getElementById('qrCodeCanvas');
+            const link = document.createElement('a');
+            
+            link.download = `lesson-qr-${publishedLessonId}.png`;
+            link.href = canvas.toDataURL('image/png');
+            
+            // Trigger download
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Test as Student - open share URL in new tab
+        function testAsStudent() {
+            const shareUrl = document.getElementById('shareUrl').value;
+            window.open(shareUrl, '_blank');
+        }
+
+        // Create new lesson - reset and start over
+        function createNewLesson() {
+            if (confirm('Are you sure you want to create a new lesson? Your current lesson is already saved.')) {
+                // Clear current draft
+                localStorage.removeItem('currentDraftId');
+                localStorage.removeItem('lessonDraft');
+                
+                // Reset state
+                currentSchedule = {};
+                publishedLessonId = null;
+                
+                // Reload page to start fresh
+                window.location.reload();
+            }
+        }
+
+        // Update lesson title in published lesson
+        function updateLessonTitle() {
+            if (!publishedLessonId) return;
+            
+            const titleInput = document.getElementById('finalLessonTitle');
+            const newTitle = titleInput.value.trim();
+            
+            if (newTitle) {
+                // Update in localStorage
+                const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                if (publishedLessons[publishedLessonId]) {
+                    publishedLessons[publishedLessonId].title = newTitle;
+                    localStorage.setItem('publishedLessons', JSON.stringify(publishedLessons));
+                    console.log('Updated lesson title to:', newTitle);
+                }
+            }
+        }
+
+        // ===== TEST ALGORITHM FUNCTION =====
+        
+        // Test the scheduling algorithm with sample data
+        function testSchedulingAlgorithm() {
+            console.log('=== TESTING SCHEDULING ALGORITHM ===');
+            
+            // Create test data: 10 words with different activities
+            const testWords = [
+                { word: 'cat', group: 'vocabulary', activities: ['vocabulary'] },
+                { word: 'dog', group: 'vocabulary', activities: ['vocabulary', 'spelling'] },
+                { word: 'sun', group: 'vocabulary', activities: ['vocabulary', 'phonics'] },
+                { word: 'run', group: 'spelling', activities: ['spelling'] },
+                { word: 'jump', group: 'spelling', activities: ['spelling', 'phonics'] },
+                { word: 'happy', group: 'phonics', activities: ['phonics'] },
+                { word: 'tree', group: 'vocabulary', activities: ['vocabulary', 'spelling', 'phonics'] },
+                { word: 'blue', group: 'vocabulary', activities: ['vocabulary'] },
+                { word: 'fast', group: 'spelling', activities: ['spelling'] },
+                { word: 'green', group: 'phonics', activities: ['phonics', 'spelling'] }
+            ];
+            
+            console.log(`Testing with ${testWords.length} words across 5 days`);
+            
+            // Test the algorithm
+            const distribution = calculateWordDistribution(testWords, 5);
+            
+            // Verify Day 1 gets ~40% (4 words out of 10)
+            const day1Words = distribution[1].newWords.length;
+            const percentage = (day1Words / testWords.length) * 100;
+            
+            console.log(`Day 1 receives ${day1Words} words (${percentage.toFixed(1)}% of total)`);
+            console.log(`Expected: ~40% (4 words), Actual: ${percentage.toFixed(1)}%`);
+            
+            // Check review logic
+            let reviewTest = true;
+            for (let day = 2; day <= 5; day++) {
+                const reviewWords = distribution[day].reviewWords;
+                const expectedReviews = [];
+                
+                // Collect all words that should be reviewed on this day
+                for (let introDay = 1; introDay < day; introDay++) {
+                    expectedReviews.push(...distribution[introDay].newWords);
+                }
+                
+                console.log(`Day ${day}: ${reviewWords.length} review words (expected: ${expectedReviews.length})`);
+                
+                if (reviewWords.length !== expectedReviews.length) {
+                    reviewTest = false;
+                    console.error(`❌ Review logic failed for Day ${day}`);
+                }
+            }
+            
+            if (reviewTest) {
+                console.log('✅ Review logic working correctly');
+            }
+            
+            // Final day should be review-only
+            const finalDay = distribution[5];
+            if (finalDay.newWords.length === 0 && finalDay.reviewWords.length > 0) {
+                console.log('✅ Final day is review-only as expected');
+            } else {
+                console.error('❌ Final day should be review-only');
+            }
+            
+            console.log('=== TEST COMPLETE ===');
+            return distribution;
+        }
+        
+        // Add test button to page after page loads (for development)
+        function addTestButton() {
+            if (window.location.search.includes('debug=true')) {
+                const testBtn = document.createElement('button');
+                testBtn.textContent = 'Test Algorithm';
+                testBtn.className = 'btn btn-outline';
+                testBtn.style.margin = '10px';
+                testBtn.onclick = testSchedulingAlgorithm;
+                document.body.appendChild(testBtn);
+                console.log('Debug mode: Test button added. Add ?debug=true to URL to see test button.');
+            }
+        }
+
         // Initialize page on DOM load
-        document.addEventListener('DOMContentLoaded', initializePage);
+        document.addEventListener('DOMContentLoaded', () => {
+            initializePage();
+            addTestButton();
+        });
     </script>
     
     <!-- Navigation System -->

@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,300,0,0" rel="stylesheet">
     
     <style>
-        /* Ensure Material Symbols font loads properly */
+        /* Material Symbols font */
         .material-symbols-outlined {
             font-family: 'Material Symbols Outlined';
             font-weight: normal;
@@ -34,10 +34,8 @@
             -webkit-font-feature-settings: 'liga';
             -webkit-font-smoothing: antialiased;
         }
-    </style>
-    
-    <style>
-        /* Activities page specific styles using design tokens - Mobile-First */
+        
+        /* Activities page specific styles */
         .page-container {
             min-height: 100vh;
             display: flex;
@@ -76,13 +74,33 @@
             flex: 1;
         }
         
+        .nav-button {
+            background: none;
+            border: 1px solid var(--color-gray-300);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-2);
+            color: var(--color-gray-600);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+        }
+        
+        .nav-button:hover {
+            border-color: var(--color-gray-400);
+            background-color: var(--color-gray-50);
+        }
+        
         .main-content {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: var(--space-6);
-            min-height: calc(100vh - 64px);
+            min-height: calc(100vh - 128px);
         }
         
         .activity-container {
@@ -95,53 +113,50 @@
             background-color: var(--color-card-bg);
             border-radius: var(--border-radius-lg);
             padding: var(--space-8);
-            box-shadow: var(--shadow-card);
+            box-shadow: var(--shadow-sm);
             text-align: center;
         }
         
         .activity-type {
             font-family: var(--font-family-headers);
-            font-size: var(--font-size-lg);
+            font-size: var(--font-size-sm);
             font-weight: var(--font-weight-medium);
-            color: var(--color-gray-700);
-            margin-bottom: var(--space-4);
+            color: var(--color-primary);
             text-transform: uppercase;
             letter-spacing: 0.05em;
+            margin-bottom: var(--space-2);
         }
         
         .word-display {
             font-family: var(--font-family-headers);
-            font-size: var(--font-size-3xl);
-            font-weight: var(--font-weight-medium);
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
             color: var(--color-black);
             margin-bottom: var(--space-6);
-            word-break: break-word;
         }
         
         .activity-content {
-            margin-bottom: var(--space-8);
+            margin-bottom: var(--space-6);
         }
         
         .activity-actions {
             display: flex;
-            gap: var(--space-4);
             justify-content: center;
-            flex-wrap: wrap;
+            gap: var(--space-4);
         }
         
-        /* Vocabulary Activities */
+        /* Flip card styles */
         .flip-card-container {
             perspective: 1000px;
-            height: 200px;
-            margin-bottom: var(--space-6);
+            margin: var(--space-6) 0;
         }
         
         .flip-card {
-            width: 100%;
-            height: 100%;
             position: relative;
+            width: 100%;
+            height: 200px;
+            transition: transform 0.6s ease;
             transform-style: preserve-3d;
-            transition: transform 0.6s;
             cursor: pointer;
         }
         
@@ -157,71 +172,62 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: var(--space-6);
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-card);
-        }
-        
-        .card-front {
-            background-color: var(--color-card-bg);
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--color-gray-200);
+            background-color: var(--color-white);
         }
         
         .card-back {
-            background-color: var(--color-card-bg-soft);
             transform: rotateY(180deg);
         }
         
         .card-text {
-            font-family: var(--font-family-headers);
-            font-size: var(--font-size-xl);
-            font-weight: var(--font-weight-medium);
-            color: var(--color-black);
-            text-align: center;
+            font-family: var(--font-family-body);
+            font-size: var(--font-size-lg);
+            color: var(--color-gray-600);
+            padding: var(--space-4);
         }
         
         .card-definition {
             font-family: var(--font-family-body);
-            font-size: var(--font-size-base);
-            color: var(--color-gray-700);
+            font-size: var(--font-size-lg);
+            color: var(--color-black);
+            padding: var(--space-4);
             text-align: center;
-            line-height: var(--line-height-relaxed);
         }
         
-        /* MCQ Activities */
+        /* MCQ styles */
         .mcq-options {
             display: grid;
-            grid-template-columns: 1fr;
+            grid-template-columns: 1fr 1fr;
             gap: var(--space-3);
-            margin-bottom: var(--space-6);
+            margin: var(--space-6) 0;
         }
         
         .mcq-option {
             background-color: var(--color-white);
-            border: 2px solid var(--color-gray-300);
-            border-radius: var(--border-radius-lg);
+            border: 2px solid var(--color-gray-200);
+            border-radius: var(--border-radius-md);
             padding: var(--space-4);
             font-family: var(--font-family-body);
-            font-size: var(--font-size-base);
+            font-size: var(--font-size-md);
             color: var(--color-black);
             cursor: pointer;
-            transition: all var(--transition-base);
-            min-height: 48px;
+            transition: all 0.2s ease;
+            min-height: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
         }
         
-        .mcq-option:hover,
-        .mcq-option:focus {
+        .mcq-option:hover {
             border-color: var(--color-primary);
             background-color: var(--color-primary-light);
         }
         
         .mcq-option.selected {
             border-color: var(--color-primary);
-            background-color: var(--color-primary);
-            color: var(--color-white);
+            background-color: var(--color-primary-light);
         }
         
         .mcq-option.correct {
@@ -236,37 +242,43 @@
             color: var(--color-white);
         }
         
-        /* Phonics Activities */
+        /* Phonics styles */
         .phonics-chunks {
             display: flex;
             flex-wrap: wrap;
             gap: var(--space-2);
             justify-content: center;
-            margin-bottom: var(--space-6);
+            margin: var(--space-6) 0;
         }
         
         .chunk {
-            background-color: var(--color-primary-light);
-            color: var(--color-black);
-            padding: var(--space-2) var(--space-4);
+            background-color: var(--color-gray-100);
+            border: 1px solid var(--color-gray-300);
             border-radius: var(--border-radius-md);
+            padding: var(--space-2) var(--space-3);
             font-family: var(--font-family-headers);
             font-size: var(--font-size-lg);
             font-weight: var(--font-weight-medium);
-            border: 2px solid var(--color-primary);
+            color: var(--color-gray-700);
+            cursor: grab;
+        }
+        
+        .chunk:active {
+            cursor: grabbing;
         }
         
         .assembly-area {
-            background-color: var(--color-gray-100);
-            border: 2px dashed var(--color-gray-400);
-            border-radius: var(--border-radius-lg);
+            background-color: var(--color-gray-50);
+            border: 2px dashed var(--color-gray-300);
+            border-radius: var(--border-radius-md);
             padding: var(--space-6);
-            min-height: 100px;
+            margin: var(--space-6) 0;
+            min-height: 80px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: var(--space-6);
-            text-align: center;
+            gap: var(--space-2);
+            transition: all 0.2s ease;
         }
         
         .assembly-area.drag-over {
@@ -275,17 +287,16 @@
         }
         
         .assembly-placeholder {
-            font-family: var(--font-family-body);
-            font-size: var(--font-size-base);
             color: var(--color-gray-500);
+            font-style: italic;
         }
         
-        /* Spelling Activities */
+        /* Spelling styles */
         .letter-slots {
             display: flex;
             gap: var(--space-2);
             justify-content: center;
-            margin-bottom: var(--space-6);
+            margin: var(--space-6) 0;
             flex-wrap: wrap;
         }
         
@@ -294,106 +305,291 @@
             height: 48px;
             border: 2px solid var(--color-gray-300);
             border-radius: var(--border-radius-md);
+            background-color: var(--color-white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: var(--font-family-headers);
             font-size: var(--font-size-xl);
-            font-weight: var(--font-weight-medium);
-            background-color: var(--color-white);
-            cursor: pointer;
+            font-weight: var(--font-weight-bold);
+            color: var(--color-black);
+            transition: all 0.2s ease;
         }
         
         .letter-slot.filled {
-            border-color: var(--color-success);
-            color: var(--color-success);
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
         }
         
         .letter-options {
             display: flex;
             flex-wrap: wrap;
-            gap: var(--space-3);
+            gap: var(--space-2);
             justify-content: center;
-            margin-bottom: var(--space-6);
+            margin: var(--space-4) 0;
         }
         
         .letter-option {
             width: 40px;
             height: 40px;
-            border: 1px solid var(--color-gray-400);
+            background-color: var(--color-gray-100);
+            border: 1px solid var(--color-gray-300);
             border-radius: var(--border-radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: var(--font-family-headers);
-            font-size: var(--font-size-base);
-            font-weight: var(--font-weight-medium);
-            background-color: var(--color-gray-100);
-            cursor: move;
-            user-select: none;
-        }
-        
-        .letter-option:hover {
-            background-color: var(--color-gray-200);
+            font-size: var(--font-size-md);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-black);
+            transition: all 0.2s ease;
         }
         
         .letter-option.used {
             opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        /* Touch-to-fill typing system */
+        .typing-slot {
+            border: 2px solid var(--color-gray-300);
+            background-color: var(--color-white);
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .typing-slot.focused {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary-light);
+        }
+        
+        .typing-slot.filled {
+            background-color: var(--color-gray-100);
+            border-color: var(--color-gray-400);
+        }
+        
+        /* Spelling Review - Underline style */
+        .spelling-review .typing-slot {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-bottom: 3px solid var(--color-gray-400);
+            background-color: transparent;
+            border-radius: 0;
+        }
+        
+        .spelling-review .typing-slot.focused {
+            border-bottom-color: var(--color-primary);
+            background-color: transparent;
+        }
+        
+        .spelling-review .typing-slot.filled {
+            background-color: transparent;
+            border-bottom-color: var(--color-gray-600);
+        }
+        
+        .typing-option {
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        
+        .typing-option:hover {
+            background-color: var(--color-gray-200);
+            transform: translateY(-2px);
+        }
+        
+        .typing-option.selected {
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+        
+        /* Vocabulary NEW words styles */
+        .word-image {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: var(--space-4);
+        }
+        
+        .placeholder-image {
+            font-size: 4rem;
+            margin-bottom: var(--space-2);
+            opacity: 0.6;
+        }
+        
+        .image-caption {
+            font-family: var(--font-family-body);
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-600);
+            text-align: center;
+        }
+        
+        .word-text-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: var(--space-4);
+            gap: var(--space-4);
+        }
+        
+        .word-text {
+            font-family: var(--font-family-headers);
+            font-size: var(--font-size-3xl);
+            font-weight: var(--font-weight-bold);
+            color: var(--color-black);
+            text-align: center;
+        }
+        
+        .audio-button {
+            background-color: var(--color-white);
+            border: 1px solid var(--color-gray-300);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-2) var(--space-4);
+            color: var(--color-gray-600);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-family: var(--font-family-body);
+            font-size: var(--font-size-sm);
+            transition: all 0.2s ease;
+        }
+        
+        .audio-button:hover {
+            background-color: var(--color-gray-50);
+            border-color: var(--color-gray-400);
+            color: var(--color-gray-700);
+        }
+        
+        .audio-button.playing {
+            background-color: var(--color-gray-100);
+            border-color: var(--color-gray-400);
+            color: var(--color-gray-700);
+        }
+        
+        /* Button System - Design System Compliant */
+        .btn-primary {
+            background-color: var(--color-primary);
+            border: 1px solid var(--color-primary);
+            color: var(--color-white);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--color-primary-hover);
+            border-color: var(--color-primary-hover);
+        }
+        
+        .btn-primary:disabled {
+            background-color: var(--color-gray-300);
+            border-color: var(--color-gray-300);
+            color: var(--color-gray-500);
             cursor: not-allowed;
         }
         
-        /* Touch-friendly controls */
-        .nav-button {
-            min-width: 48px;
-            min-height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            background: none;
-            cursor: pointer;
+        .btn-secondary {
+            background-color: var(--color-white);
+            border: 1px solid var(--color-black);
+            color: var(--color-black);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--color-gray-50);
+            border-color: var(--color-gray-700);
+            color: var(--color-gray-700);
+        }
+        
+        .btn-secondary:disabled {
+            background-color: var(--color-gray-50);
+            border-color: var(--color-gray-300);
+            color: var(--color-gray-400);
+            cursor: not-allowed;
+        }
+        
+        .progress-tracker {
+            margin-top: var(--space-4);
+            padding: var(--space-4);
+            background-color: var(--color-gray-50);
             border-radius: var(--border-radius-md);
-            transition: background-color var(--transition-base);
-            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--color-gray-200);
+        }
+        
+        .view-progress {
+            text-align: center;
+        }
+        
+        .progress-text {
+            font-family: var(--font-family-body);
             font-size: var(--font-size-sm);
-            font-weight: var(--font-weight-medium);
+            color: var(--color-gray-600);
+            display: block;
+            margin-bottom: var(--space-3);
         }
         
-        .nav-button:hover {
-            background-color: var(--color-gray-100);
+        .progress-indicators {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-6);
         }
         
+        .progress-side {
+            font-family: var(--font-family-body);
+            font-size: var(--font-size-sm);
+            color: var(--color-gray-700);
+        }
         
-        /* Loading and completion states */
+        .view-count {
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-primary);
+        }
+        
+        /* Loading and completion styles */
         .loading {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: var(--space-3);
-            color: var(--color-gray-600);
+            gap: var(--space-4);
+            padding: var(--space-8);
+        }
+        
+        .loading .material-symbols-outlined {
+            font-size: 48px;
+            color: var(--color-primary);
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
         
         .completion-message {
             text-align: center;
-            padding: var(--space-8);
+            padding: var(--space-6);
         }
         
         .completion-title {
             font-family: var(--font-family-headers);
             font-size: var(--font-size-2xl);
-            font-weight: var(--font-weight-medium);
+            font-weight: var(--font-weight-semibold);
             color: var(--color-success);
-            margin-bottom: var(--space-4);
+            margin-bottom: var(--space-2);
         }
         
         .completion-text {
             font-family: var(--font-family-body);
-            font-size: var(--font-size-base);
+            font-size: var(--font-size-md);
             color: var(--color-gray-600);
             margin-bottom: var(--space-6);
         }
         
-        /* Responsive Design */
+        /* Responsive design */
         @media (min-width: 640px) {
             .activities-header {
                 padding: var(--space-6);
@@ -403,59 +599,13 @@
                 padding: var(--space-8);
             }
             
-            .activity-container {
-                max-width: 600px;
+            .activity-card {
+                padding: var(--space-10);
             }
             
             .mcq-options {
-                grid-template-columns: 1fr 1fr;
+                gap: var(--space-4);
             }
-            
-            .letter-slots {
-                gap: var(--space-3);
-            }
-            
-            .letter-slot {
-                width: 56px;
-                height: 56px;
-            }
-        }
-        
-        @media (min-width: 768px) {
-            .activity-container {
-                max-width: 700px;
-            }
-            
-            .activity-card {
-                padding: var(--space-12);
-            }
-            
-            .word-display {
-                font-size: var(--font-size-4xl);
-            }
-        }
-        
-        /* Accessibility */
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-        
-        /* Focus states */
-        .nav-button:focus,
-        .mcq-option:focus,
-        .letter-slot:focus,
-        .letter-option:focus,
-        .flip-card:focus {
-            outline: 2px solid var(--color-primary);
-            outline-offset: 2px;
         }
     </style>
 </head>
@@ -472,19 +622,21 @@
         <!-- Activities Navigation Header -->
         <div class="activities-header">
             <div class="header-left">
-                <!-- Home button now handled by main header -->
+                <button class="nav-button" id="backBtn" aria-label="Go back to previous activity">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </button>
             </div>
             
-            <div class="progress-indicator">
-                <span id="progressText">Loading...</span>
+            <div class="progress-indicator" id="progressText">
+                Activity 1 of 6
             </div>
             
             <div class="header-right">
                 <button class="nav-button" id="skipBtn" aria-label="Skip current activity">
-                    Skip
+                    <span class="material-symbols-outlined">skip_next</span>
                 </button>
                 <button class="nav-button" id="exitBtn" aria-label="Save progress and exit">
-                    Exit
+                    <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
         </div>
@@ -516,8 +668,6 @@
         import { createCtaButton, createSecondaryButton } from '../components/buttons.js';
         import { createFlippableCard, createWordChip, createLetterAssembly } from '../components/interactive.js';
         
-        // Activities page controller with mobile-first design and accessibility
-
         // State management
         let currentState = {
             lessonId: null,
@@ -528,34 +678,34 @@
             words: []
         };
 
-        // Sample lesson data for prototype
+        // Enhanced sample lesson data for testing
         const SAMPLE_LESSON_DATA = {
             id: 'lesson-001',
-            title: 'Animal Kingdom',
+            title: 'Activities Enhanced',
             days: {
                 1: {
                     words: [
                         {
                             id: 'word-1',
-                            word: 'elephant',
-                            definition: 'A large mammal with a trunk and big ears',
-                            phonics: ['el', 'e', 'phant'],
-                            difficulty: 'medium',
+                            word: 'cat',
+                            definition: 'A small furry pet that purrs',
+                            phonics: ['c', 'at'],
+                            difficulty: 'easy',
                             status: 'new'
                         },
                         {
                             id: 'word-2', 
-                            word: 'butterfly',
-                            definition: 'A colorful insect with delicate wings',
-                            phonics: ['but', 'ter', 'fly'],
+                            word: 'dog',
+                            definition: 'A loyal pet that barks and wags its tail',
+                            phonics: ['d', 'og'],
                             difficulty: 'easy',
                             status: 'new'
                         },
                         {
                             id: 'word-3',
-                            word: 'penguin',
-                            definition: 'A black and white bird that swims but cannot fly',
-                            phonics: ['pen', 'guin'],
+                            word: 'bird',
+                            definition: 'A flying animal with feathers and wings',
+                            phonics: ['b', 'ird'],
                             difficulty: 'medium',
                             status: 'review'
                         }
@@ -578,22 +728,17 @@
         });
 
         function initializePage() {
-            // Parse URL parameters
+            // Get real lesson parameters from URL
             const urlParams = new URLSearchParams(window.location.search);
             currentState.lessonId = urlParams.get('lesson') || 'lesson-001';
             currentState.dayNumber = parseInt(urlParams.get('day')) || 1;
-
-            // Validate student role (basic check)
-            const userRole = localStorage.getItem('userRole');
-            if (userRole !== 'student') {
-                redirectToHome();
-                return;
-            }
-
+            
+            console.log('🎯 Loading activities for:', { lessonId: currentState.lessonId, dayNumber: currentState.dayNumber });
+            
             // Setup header
             setupHeader();
 
-            // Load lesson data
+            // Load real lesson data
             loadLessonData();
         }
         
@@ -628,51 +773,116 @@
         }
 
         function loadLessonData() {
-            // In production, this would fetch from API
-            // Using sample data for prototype
-            const lessonData = SAMPLE_LESSON_DATA;
-            const dayData = lessonData.days[currentState.dayNumber];
-            
-            if (!dayData) {
-                showError('Day not found');
-                return;
+            try {
+                // First, try to get the real lesson from student lessons
+                const studentLessons = JSON.parse(localStorage.getItem('studentLessons') || '[]');
+                const lesson = studentLessons.find(l => l.id === currentState.lessonId);
+                
+                if (lesson && lesson.schedule) {
+                    console.log('✅ Found real lesson data:', lesson);
+                    
+                    // Get words for this specific day from the lesson schedule
+                    const dayData = lesson.schedule[currentState.dayNumber];
+                    if (!dayData) {
+                        showError('Day not found in lesson schedule');
+                        return;
+                    }
+                    
+                    // Convert schedule data to activities format
+                    const words = [];
+                    
+                    // Add NEW words
+                    if (dayData.newWords) {
+                        dayData.newWords.forEach(wordObj => {
+                            words.push({
+                                id: wordObj.word || Math.random().toString(36),
+                                word: wordObj.word,
+                                status: 'new',
+                                activities: wordObj.activities || ['vocabulary'],
+                                phonics: ['pho', 'nics'], // Fallback phonics chunks
+                                image: null // Will use placeholder
+                            });
+                        });
+                    }
+                    
+                    // Add REVIEW words
+                    if (dayData.reviewWords) {
+                        dayData.reviewWords.forEach(wordObj => {
+                            words.push({
+                                id: wordObj.word || Math.random().toString(36),
+                                word: wordObj.word,
+                                status: 'review',
+                                activities: wordObj.activities || ['vocabulary'],
+                                phonics: ['pho', 'nics'], // Fallback phonics chunks
+                                image: null // Will use placeholder
+                            });
+                        });
+                    }
+                    
+                    console.log('📚 Converted words for activities:', words);
+                    currentState.words = words;
+                    
+                } else {
+                    console.warn('⚠️ Real lesson not found, using sample data');
+                    // Fallback to sample lesson data
+                    const lessonData = SAMPLE_LESSON_DATA;
+                    const dayData = lessonData.days[currentState.dayNumber];
+                    if (dayData) {
+                        currentState.words = dayData.words;
+                    }
+                }
+                
+                generateActivityFlow();
+                loadProgress();
+                startActivities();
+                
+            } catch (error) {
+                console.error('❌ Error loading lesson data:', error);
+                showError('Failed to load lesson data');
             }
-
-            currentState.words = dayData.words;
-            generateActivityFlow();
-            loadProgress();
-            startActivities();
         }
 
         function generateActivityFlow() {
             const activities = [];
             
+            console.log('📚 Words available:', currentState.words);
+            
             // First: NEW words (V → P → S)
             const newWords = currentState.words.filter(word => word.status === 'new');
+            console.log('🆕 NEW words:', newWords);
+            
             newWords.forEach(word => {
-                ACTIVITY_ORDER.new.forEach(activityType => {
-                    activities.push({
+                const assignedActivities = word.activities || ['vocabulary'];
+                assignedActivities.forEach(activityType => {
+                    const activity = {
                         word: word,
                         type: activityType,
                         status: word.status
-                    });
+                    };
+                    activities.push(activity);
                 });
             });
 
-            // Then: REVIEW words (V → P → S) 
+            // Then: REVIEW words (V → P → S)
             const reviewWords = currentState.words.filter(word => word.status === 'review');
+            console.log('🔄 REVIEW words:', reviewWords);
+            
             reviewWords.forEach(word => {
-                ACTIVITY_ORDER.review.forEach(activityType => {
-                    activities.push({
+                const assignedActivities = word.activities || ['vocabulary'];
+                assignedActivities.forEach(activityType => {
+                    const activity = {
                         word: word,
                         type: activityType,
                         status: word.status
-                    });
+                    };
+                    activities.push(activity);
                 });
             });
 
             currentState.activities = activities;
             currentState.currentActivityIndex = 0;
+            
+            console.log('📋 Generated activity flow:', activities);
         }
 
         function loadProgress() {
@@ -714,86 +924,118 @@
         }
 
         function renderCurrentActivity() {
-            const activityCard = document.getElementById('activityCard');
-            const loadingState = document.getElementById('loadingState');
-            
             if (currentState.currentActivityIndex >= currentState.activities.length) {
                 showCompletion();
                 return;
             }
 
             const activity = currentState.activities[currentState.currentActivityIndex];
-            loadingState.style.display = 'none';
+            console.log('🎮 Rendering activity:', activity);
+            
+            // Hide loading state if it exists (only on first load)
+            const loadingState = document.getElementById('loadingState');
+            if (loadingState) {
+                loadingState.style.display = 'none';
+            }
             
             switch (activity.type) {
                 case 'vocabulary':
-                    renderVocabularyActivity(activity);
+                    if (activity.status === 'new') {
+                        renderVocabularyActivity(activity);
+                    } else {
+                        renderMCQActivity(activity);
+                    }
                     break;
                 case 'phonics':
-                    renderPhonicsActivity(activity);
+                    if (activity.status === 'new') {
+                        renderPhonicsActivity(activity);
+                    } else {
+                        renderPhonicsAssembly(activity);
+                    }
                     break;
                 case 'spelling':
-                    renderSpellingActivity(activity);
+                    if (activity.status === 'new') {
+                        renderSpellingActivity(activity);
+                    } else {
+                        renderSpellingAssembly(activity);
+                    }
                     break;
             }
         }
 
         function renderVocabularyActivity(activity) {
             const activityCard = document.getElementById('activityCard');
-            const isNew = activity.status === 'new';
-            
-            if (isNew) {
-                // NEW mode: Flippable card
-                activityCard.innerHTML = `
-                    <div class="activity-type">Vocabulary</div>
-                    <div class="word-display">${activity.word.word}</div>
+            activityCard.innerHTML = `
+                <div class="activity-content">
+                    <div class="activity-type">Vocabulary - Learning</div>
                     <div class="activity-content">
                         <div class="flip-card-container">
-                            <div class="flip-card" id="flipCard" tabindex="0" role="button" aria-label="Flip card to see definition">
+                            <div class="flip-card" id="flipCard" tabindex="0" role="button" aria-label="Flip card to see word">
                                 <div class="card-face card-front">
-                                    <div class="card-text">Click to see definition</div>
+                                    <div class="word-image">
+                                        <div class="placeholder-image">📷</div>
+                                        <div class="image-caption">Image of: ${activity.word.word}</div>
+                                    </div>
                                 </div>
                                 <div class="card-face card-back">
-                                    <div class="card-definition">${activity.word.definition}</div>
+                                    <div class="word-text-display">
+                                        <div class="word-text">${activity.word.word}</div>
+                                        <button class="audio-button" id="audioBtn" aria-label="Play word pronunciation">
+                                            <span class="material-symbols-outlined">volume_up</span>
+                                            Play Audio
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="activity-actions">
-                        <button class="btn btn-primary btn-lg" id="continueBtn">Continue</button>
+                        <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>
+                            Flip the card first
+                        </button>
                     </div>
-                `;
-
-                setupFlipCard();
-            } else {
-                // REVIEW mode: MCQ
-                renderMCQActivity(activity);
-            }
-
+                </div>
+            `;
+            
+            setupVocabularyFlipCard();
             setupActivityActions();
         }
 
         function renderMCQActivity(activity) {
+            // Generate 4 options including correct answer
+            const correctAnswer = activity.word.word;
+            const allWords = currentState.words.map(w => w.word);
+            const incorrectOptions = allWords.filter(w => w !== correctAnswer);
+            
+            // Ensure we have exactly 3 incorrect options for 4 total
+            const commonWords = ['apple', 'house', 'tree', 'book', 'water', 'happy', 'jump', 'red', 'big', 'run'];
+            while (incorrectOptions.length < 3) {
+                const randomWord = commonWords[Math.floor(Math.random() * commonWords.length)];
+                if (randomWord !== correctAnswer && !incorrectOptions.includes(randomWord)) {
+                    incorrectOptions.push(randomWord);
+                }
+            }
+            
+            // Take exactly 3 incorrect options
+            const finalIncorrectOptions = incorrectOptions.slice(0, 3);
+            const options = [correctAnswer, ...finalIncorrectOptions].sort(() => Math.random() - 0.5);
+            
+            console.log('📝 MCQ Options generated:', options.length, 'options -', options);
+            
             const activityCard = document.getElementById('activityCard');
-            const correctAnswer = activity.word.definition;
-            
-            // Generate wrong answers (simplified for prototype)
-            const wrongAnswers = [
-                'A small insect that flies around flowers',
-                'A type of tree that grows in forests', 
-                'A musical instrument played with hands'
-            ];
-            
-            const options = [correctAnswer, ...wrongAnswers].sort(() => Math.random() - 0.5);
-            
             activityCard.innerHTML = `
                 <div class="activity-type">Vocabulary Review</div>
-                <div class="word-display">${activity.word.word}</div>
                 <div class="activity-content">
+                    <div class="word-image" style="margin-bottom: var(--space-6); display: flex; flex-direction: column; align-items: center;">
+                        <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                        <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                            Image of: ${activity.word.word}
+                        </div>
+                    </div>
                     <div class="mcq-options" id="mcqOptions">
-                        ${options.map((option, index) => `
+                        ${options.map(option => `
                             <div class="mcq-option" data-option="${option}" data-correct="${option === correctAnswer}" 
-                                 tabindex="0" role="button" aria-label="Option ${index + 1}: ${option}">
+                                 tabindex="0" role="button" aria-label="Select ${option}">
                                 ${option}
                             </div>
                         `).join('')}
@@ -803,388 +1045,1142 @@
                     <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Select an answer</button>
                 </div>
             `;
-
+            
             setupMCQOptions();
             setupActivityActions();
         }
 
         function renderPhonicsActivity(activity) {
             const activityCard = document.getElementById('activityCard');
-            const isNew = activity.status === 'new';
-            
-            if (isNew) {
-                // NEW mode: Display chunks
-                activityCard.innerHTML = `
-                    <div class="activity-type">Phonics</div>
-                    <div class="word-display">${activity.word.word}</div>
-                    <div class="activity-content">
+            activityCard.innerHTML = `
+                <div class="activity-content">
+                    <div class="activity-type">Phonics - Learning</div>
+                    
+                    <!-- Activity 1: Chunk Learning -->
+                    <div class="chunk-learning-section" id="chunkLearningSection">
+                        <div class="phonics-word-card" style="text-align: center; margin-bottom: var(--space-6);">
+                            <div class="card" style="display: inline-block; padding: var(--space-6); cursor: pointer; min-width: 200px;" id="phonicsWordCard">
+                                <div class="word-display" style="font-size: var(--font-size-2xl); font-weight: 600; color: var(--color-black); margin-bottom: var(--space-2);">
+                                    ${activity.word.word}
+                                </div>
+                                <div class="tts-hint" style="font-size: var(--font-size-sm); color: var(--color-gray-500); display: flex; align-items: center; justify-content: center; gap: var(--space-2);">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">volume_up</span>
+                                    Tap to hear
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chunk-learning-title" style="text-align: center; margin-bottom: var(--space-4); font-family: var(--font-family-headers); font-size: var(--font-size-lg); color: var(--color-black);">
+                            These are the sound chunks in this word:
+                        </div>
                         <div class="phonics-chunks">
                             ${activity.word.phonics.map(chunk => `
                                 <div class="chunk">${chunk}</div>
                             `).join('')}
                         </div>
-                        <p style="color: var(--color-gray-600); font-size: var(--font-size-base); text-align: center;">
-                            These are the sound chunks that make up the word
-                        </p>
+                        <div class="related-words-section" style="margin-top: var(--space-6);">
+                            <div class="related-words-title" style="text-align: center; margin-bottom: var(--space-3); font-family: var(--font-family-body); font-size: var(--font-size-md); color: var(--color-gray-600);">
+                                Other words with these sounds:
+                            </div>
+                            <div class="related-words" id="relatedWords">
+                                <!-- Will be populated with related words -->
+                            </div>
+                        </div>
                     </div>
-                    <div class="activity-actions">
-                        <button class="btn btn-primary btn-lg" id="continueBtn">Continue</button>
-                    </div>
-                `;
-            } else {
-                // REVIEW mode: Assembly area (simplified for prototype)
-                const shuffledChunks = [...activity.word.phonics].sort(() => Math.random() - 0.5);
-                
-                activityCard.innerHTML = `
-                    <div class="activity-type">Phonics Review</div>
-                    <div class="word-display">Build the word</div>
-                    <div class="activity-content">
+                    
+                    <!-- Activity 2: Chunk Assembly (hidden initially) -->
+                    <div class="chunk-assembly-section" id="chunkAssemblySection" style="display: none;">
+                        <div class="assembly-title" style="text-align: center; margin-bottom: var(--space-4); font-family: var(--font-family-headers); font-size: var(--font-size-lg); color: var(--color-black);">
+                            Listen and build the word with chunks
+                        </div>
+                        <div class="tts-section" style="text-align: center; margin-bottom: var(--space-6);">
+                            <button class="audio-button" id="phonicsTTSBtn" aria-label="Play word pronunciation">
+                                <span class="material-symbols-outlined">volume_up</span>
+                                Listen to the word
+                            </button>
+                        </div>
                         <div class="assembly-area" id="assemblyArea">
                             <div class="assembly-placeholder">Drag chunks here to build the word</div>
                         </div>
-                        <div class="phonics-chunks">
-                            ${shuffledChunks.map((chunk, index) => `
-                                <div class="chunk" draggable="true" data-chunk="${chunk}" data-index="${index}">${chunk}</div>
+                        <div class="assembly-controls" style="text-align: center; margin-top: var(--space-3); margin-bottom: var(--space-4);">
+                            <button class="btn btn-outline btn-sm" id="resetAssemblyBtn" style="display: none;">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">refresh</span>
+                                Reset
+                            </button>
+                        </div>
+                        <div class="phonics-chunks" id="phoneticChunks">
+                            <!-- Will be populated with scrambled chunks + distractors -->
+                        </div>
+                    </div>
+                    
+                    <div class="activity-actions" style="margin-top: var(--space-8);">
+                        <button class="btn btn-secondary btn-lg" id="continueBtn">Continue to Practice</button>
+                    </div>
+                </div>
+            `;
+            
+            setupPhonicsLearningSequence();
+            setupActivityActions();
+        }
+
+        function renderSpellingActivity(activity) {
+            const letters = activity.word.word.split('');
+            
+            const activityCard = document.getElementById('activityCard');
+            activityCard.innerHTML = `
+                <div class="activity-content">
+                    <div class="activity-type">Spelling - Learning</div>
+                    <div class="activity-content">
+                        <!-- Step 1: Flippable Card (Image → Word Text) -->
+                        <div class="word-flip-section" id="wordFlipSection" style="margin-bottom: var(--space-6);">
+                            <div class="flip-card-container">
+                                <div class="flip-card" id="spellingFlipCard" tabindex="0" role="button" aria-label="Flip card to see word">
+                                    <div class="card-face card-front">
+                                        <div class="word-image">
+                                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                                            <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                                                Image of: ${activity.word.word}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-face card-back">
+                                        <div class="word-text-display">
+                                            <div class="word-text">${activity.word.word}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flip-instruction" style="text-align: center; margin-top: var(--space-3); font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                                Click the card to see the word
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2: Animated Letter Reveal (hidden initially) -->
+                        <div class="letter-reveal-section" id="letterRevealSection" style="display: none; margin-bottom: var(--space-6);">
+                            <div class="letter-slots" id="revealSlots">
+                                ${letters.map((letter, index) => `
+                                    <div class="letter-slot reveal-slot" data-letter="${letter}" data-index="${index}" style="opacity: 0;">
+                                        ${letter.toUpperCase()}
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="reveal-status" id="revealStatus" style="text-align: center; margin-top: var(--space-4); font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                                Watch the letters appear...
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Drag-and-Drop Practice (hidden initially) -->
+                        <div class="spelling-practice-section" id="spellingPracticeSection" style="display: none;">
+                            <div class="practice-title" style="text-align: center; margin-bottom: var(--space-4); font-family: var(--font-family-headers); font-size: var(--font-size-lg); color: var(--color-black);">
+                                Now practice spelling the word
+                            </div>
+                            <div class="letter-slots" id="practiceSlots">
+                                ${letters.map((letter, index) => `
+                                    <div class="letter-slot typing-slot practice-slot" data-position="${index}" data-target="${letter.toLowerCase()}" tabindex="0"></div>
+                                `).join('')}
+                            </div>
+                            <div class="letter-options" id="practiceOptions">
+                                ${letters.sort(() => Math.random() - 0.5).map(letter => `
+                                    <div class="letter-option typing-option" data-letter="${letter.toLowerCase()}">${letter.toUpperCase()}</div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-actions">
+                        <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Flip the card first</button>
+                    </div>
+                </div>
+            `;
+            
+            setupSpellingLearningSequence();
+            setupActivityActions();
+        }
+
+        function renderPhonicsAssembly(activity) {
+            const activityCard = document.getElementById('activityCard');
+            
+            // Add distractor chunks - use chunks from other words in the lesson
+            const correctChunks = activity.word.phonics;
+            const distractorChunks = [];
+            
+            // Get chunks from other words as distractors
+            currentState.words.forEach(word => {
+                if (word.id !== activity.word.id) {
+                    word.phonics.forEach(chunk => {
+                        if (!correctChunks.includes(chunk) && !distractorChunks.includes(chunk)) {
+                            distractorChunks.push(chunk);
+                        }
+                    });
+                }
+            });
+            
+            // Add a few more common distractors
+            const commonDistractors = ['ing', 'ed', 'er', 'ly', 'un', 're'];
+            commonDistractors.forEach(distractor => {
+                if (!correctChunks.includes(distractor) && !distractorChunks.includes(distractor)) {
+                    distractorChunks.push(distractor);
+                }
+            });
+            
+            // Combine correct chunks with 2-3 distractors
+            const allChunks = [...correctChunks, ...distractorChunks.slice(0, 3)].sort(() => Math.random() - 0.5);
+            
+            activityCard.innerHTML = `
+                <div class="activity-content">
+                    <div class="activity-type">Phonics Review</div>
+                    <div class="word-display">Build the word</div>
+                    <div class="activity-content">
+                        <div class="tts-section" style="text-align: center; margin-bottom: var(--space-4);">
+                            <button class="audio-button" id="phonicsReviewTTS" aria-label="Play word pronunciation">
+                                <span class="material-symbols-outlined">volume_up</span>
+                                Listen to the word
+                            </button>
+                        </div>
+                        <div class="assembly-area" id="assemblyArea">
+                            <div class="assembly-placeholder">Drag chunks here to build the word</div>
+                        </div>
+                        <div class="phonics-chunks" id="phoneticChunks">
+                            ${allChunks.map((chunk, index) => `
+                                <div class="chunk" draggable="true" data-chunk="${chunk}" data-index="${index}" data-correct="${correctChunks.includes(chunk)}">${chunk}</div>
                             `).join('')}
                         </div>
                     </div>
                     <div class="activity-actions">
                         <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Build the word first</button>
                     </div>
-                `;
-
-                setupDragAndDrop();
-            }
-
+                </div>
+            `;
+            
+            setupPhonicsReviewTTS();
+            setupDragAndDrop();
             setupActivityActions();
         }
 
-        function renderSpellingActivity(activity) {
-            const activityCard = document.getElementById('activityCard');
-            const isNew = activity.status === 'new';
+        function renderSpellingAssembly(activity) {
+            const letters = activity.word.word.split('');
             
-            if (isNew) {
-                // NEW mode: Letter reveal
-                const letters = activity.word.word.split('');
-                
-                activityCard.innerHTML = `
-                    <div class="activity-type">Spelling</div>
-                    <div class="word-display">${activity.word.word}</div>
-                    <div class="activity-content">
-                        <div class="letter-slots">
-                            ${letters.map((letter, index) => `
-                                <div class="letter-slot filled">${letter.toUpperCase()}</div>
-                            `).join('')}
-                        </div>
-                        <p style="color: var(--color-gray-600); font-size: var(--font-size-base); text-align: center;">
-                            Study how the word is spelled
-                        </p>
-                    </div>
-                    <div class="activity-actions">
-                        <button class="btn btn-primary btn-lg" id="continueBtn">Continue</button>
-                    </div>
-                `;
-            } else {
-                // REVIEW mode: Spelling assembly
-                const letters = activity.word.word.split('');
-                const extraLetters = ['b', 'r', 'x', 'z', 'q'];
-                const allLetters = [...letters, ...extraLetters].sort(() => Math.random() - 0.5);
-                
-                activityCard.innerHTML = `
+            // Add distractor letters - common letters that could confuse
+            const distractorLetters = ['b', 'p', 'd', 'q', 'm', 'n', 'w', 'v', 'f', 'ph', 'th', 'ch', 'sh'];
+            const usedLetters = [...letters];
+            const extraLetters = [];
+            
+            // Add 3-4 distractors that aren't already in the word
+            distractorLetters.forEach(letter => {
+                if (!usedLetters.includes(letter.toLowerCase()) && extraLetters.length < 4) {
+                    extraLetters.push(letter);
+                }
+            });
+            
+            // Combine correct letters with distractors and shuffle
+            const allLetters = [...letters, ...extraLetters].sort(() => Math.random() - 0.5);
+            
+            const activityCard = document.getElementById('activityCard');
+            activityCard.innerHTML = `
+                <div class="activity-content spelling-review">
                     <div class="activity-type">Spelling Review</div>
-                    <div class="word-display">Spell the word</div>
                     <div class="activity-content">
-                        <div class="letter-slots" id="letterSlots">
-                            ${letters.map((letter, index) => `
-                                <div class="letter-slot" data-position="${index}" data-target="${letter.toLowerCase()}"></div>
-                            `).join('')}
+                        <div class="word-image-section" style="text-align: center; margin-bottom: var(--space-6);">
+                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8; cursor: pointer;" id="spellingImage">📷</div>
+                            <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                                Click image to hear the word
+                            </div>
                         </div>
-                        <div class="letter-options">
-                            ${allLetters.map((letter, index) => `
-                                <div class="letter-option" draggable="true" data-letter="${letter.toLowerCase()}">${letter.toUpperCase()}</div>
-                            `).join('')}
+                        <div class="spelling-input-section">
+                            <div class="letter-slots" id="letterSlots">
+                                ${letters.map((letter, index) => `
+                                    <div class="letter-slot typing-slot" data-position="${index}" data-target="${letter.toLowerCase()}" tabindex="0"></div>
+                                `).join('')}
+                            </div>
+                            <div class="letter-options" id="letterOptions">
+                                ${allLetters.map(letter => `
+                                    <div class="letter-option typing-option" data-letter="${letter.toLowerCase()}" data-correct="${letters.includes(letter)}">${letter.toUpperCase()}</div>
+                                `).join('')}
+                            </div>
                         </div>
                     </div>
                     <div class="activity-actions">
                         <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Complete the spelling</button>
                     </div>
-                `;
-
-                setupSpellingDragDrop();
-            }
-
+                </div>
+            `;
+            
+            setupSpellingTyping();
             setupActivityActions();
         }
 
-        function setupFlipCard() {
+        function setupVocabularyFlipCard() {
             const flipCard = document.getElementById('flipCard');
-            if (!flipCard) return;
-
-            const toggleFlip = () => {
+            const audioBtn = document.getElementById('audioBtn');
+            const continueBtn = document.getElementById('continueBtn');
+            
+            let hasFlipped = false;
+            
+            function handleFlip() {
                 flipCard.classList.toggle('flipped');
-                const isFlipped = flipCard.classList.contains('flipped');
-                flipCard.setAttribute('aria-label', isFlipped ? 'Flip card to see word' : 'Flip card to see definition');
-            };
-
-            flipCard.addEventListener('click', toggleFlip);
-            flipCard.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggleFlip();
+                const isShowingBack = flipCard.classList.contains('flipped');
+                
+                if (isShowingBack && !hasFlipped) {
+                    hasFlipped = true;
+                    console.log('📖 Card flipped to show word');
+                    
+                    // Auto-play TTS when showing word (back side)
+                    setTimeout(() => {
+                        playWordAudio();
+                    }, 600); // Wait for flip animation
+                    
+                    // Enable continue button immediately after first flip
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Continue';
+                    continueBtn.className = 'btn btn-secondary btn-lg';
                 }
-            });
+            }
+            
+            function playWordAudio() {
+                if (audioBtn) {
+                    audioBtn.classList.add('playing');
+                    setTimeout(() => {
+                        audioBtn.classList.remove('playing');
+                    }, 1000);
+                }
+            }
+            
+            if (flipCard) {
+                // Click to flip
+                flipCard.addEventListener('click', handleFlip);
+                
+                // Keyboard support
+                flipCard.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleFlip();
+                    }
+                });
+            }
+            
+            if (audioBtn) {
+                audioBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent card flip
+                    playWordAudio();
+                });
+            }
         }
 
         function setupMCQOptions() {
-            const options = document.querySelectorAll('.mcq-option');
+            const mcqOptions = document.querySelectorAll('.mcq-option');
             const continueBtn = document.getElementById('continueBtn');
-
-            options.forEach(option => {
-                const clickHandler = () => {
-                    // Remove previous selections
-                    options.forEach(opt => {
+            let currentCorrectSelection = null;
+            
+            mcqOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const isCorrect = option.dataset.correct === 'true';
+                    
+                    // Always clear all previous states first
+                    mcqOptions.forEach(opt => {
                         opt.classList.remove('selected', 'correct', 'incorrect');
                     });
-
-                    // Mark selection
-                    option.classList.add('selected');
                     
-                    const isCorrect = option.getAttribute('data-correct') === 'true';
-                    
-                    setTimeout(() => {
-                        if (isCorrect) {
-                            option.classList.remove('selected');
-                            option.classList.add('correct');
-                            continueBtn.textContent = 'Correct! Continue';
+                    if (isCorrect) {
+                        // Correct answer selected
+                        option.classList.add('correct');
+                        currentCorrectSelection = option;
+                        
+                        continueBtn.disabled = false;
+                        continueBtn.textContent = 'Continue';
+                        continueBtn.className = 'btn btn-secondary btn-lg';
+                        
+                        console.log('✅ Correct answer selected:', option.dataset.option);
+                    } else {
+                        // Wrong answer selected - flash red
+                        option.classList.add('incorrect');
+                        currentCorrectSelection = null;
+                        
+                        // Flash effect - remove red after a short delay
+                        setTimeout(() => {
+                            option.classList.remove('incorrect');
+                        }, 800);
+                        
+                        // Reset continue button
+                        continueBtn.disabled = true;
+                        continueBtn.textContent = 'Try Again!';
+                        continueBtn.className = 'btn btn-secondary btn-lg';
+                        
+                        console.log('❌ Wrong answer selected:', option.dataset.option);
+                        
+                        // Re-enable continue if there was a previous correct selection
+                        // (But this should rarely happen in practice)
+                        setTimeout(() => {
                             continueBtn.disabled = false;
-                            continueBtn.className = 'btn btn-primary btn-lg';
-                        } else {
-                            option.classList.remove('selected');
-                            option.classList.add('incorrect');
-                            
-                            // Show correct answer
-                            const correctOption = document.querySelector('.mcq-option[data-correct="true"]');
-                            if (correctOption) {
-                                correctOption.classList.add('correct');
-                            }
-                            
-                            continueBtn.textContent = 'Try again or Continue';
-                            continueBtn.disabled = false;
+                            continueBtn.textContent = 'Select an answer';
                             continueBtn.className = 'btn btn-secondary btn-lg';
-                        }
-                    }, 500);
-                };
-
-                option.addEventListener('click', clickHandler);
+                        }, 800);
+                    }
+                });
+                
+                // Keyboard support
                 option.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        clickHandler();
+                        option.click();
                     }
                 });
             });
         }
 
         function setupDragAndDrop() {
+            const chunks = document.querySelectorAll('.chunk[draggable]');
             const assemblyArea = document.getElementById('assemblyArea');
-            const chunks = document.querySelectorAll('.chunk[draggable="true"]');
             const continueBtn = document.getElementById('continueBtn');
-            let assembledChunks = [];
-
+            
+            // Helper function to reset assembly area to neutral state
+            function resetAssemblyToNeutral() {
+                assemblyArea.style.borderColor = 'var(--color-gray-300)';
+                assemblyArea.style.backgroundColor = 'var(--color-gray-50)';
+                continueBtn.disabled = true;
+                continueBtn.textContent = 'Build the word first';
+                continueBtn.className = 'btn btn-secondary btn-lg';
+            }
+            
+            // Add double-click to clear assembly area (prevent duplicate listeners)
+            assemblyArea.removeEventListener('dblclick', clearAssemblyArea);
+            assemblyArea.addEventListener('dblclick', clearAssemblyArea);
+            
+            function clearAssemblyArea() {
+                console.log('🔄 Clearing phonics assembly area');
+                const assembledChunks = Array.from(assemblyArea.querySelectorAll('.chunk'));
+                const originalContainer = document.getElementById('phoneticChunks');
+                
+                // Check if chunks already exist in original container to prevent duplication
+                assembledChunks.forEach(chunk => {
+                    const chunkText = chunk.textContent;
+                    const existingChunk = originalContainer.querySelector(`[data-chunk="${chunk.dataset.chunk}"]`);
+                    
+                    if (!existingChunk) {
+                        // Safe to move back - no duplicate exists
+                        chunk.draggable = true;
+                        chunk.style.cursor = 'grab';
+                        chunk.remove();
+                        originalContainer.appendChild(chunk);
+                        console.log('📦 Moved chunk back:', chunkText);
+                    } else {
+                        // Duplicate exists, just remove from assembly area
+                        chunk.remove();
+                        console.log('🚫 Removed duplicate chunk from assembly:', chunkText);
+                    }
+                });
+                
+                // Restore placeholder
+                assemblyArea.innerHTML = '<div class="assembly-placeholder">Drag chunks here to build the word</div>';
+                resetAssemblyToNeutral();
+            }
+            
             chunks.forEach(chunk => {
                 chunk.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.setData('text/plain', chunk.getAttribute('data-chunk'));
-                    chunk.style.opacity = '0.5';
-                });
-
-                chunk.addEventListener('dragend', () => {
-                    chunk.style.opacity = '1';
+                    e.dataTransfer.setData('text/plain', e.target.dataset.chunk);
+                    e.dataTransfer.setData('application/json', JSON.stringify({
+                        chunk: e.target.dataset.chunk,
+                        element: e.target.outerHTML
+                    }));
                 });
             });
-
+            
             assemblyArea.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 assemblyArea.classList.add('drag-over');
             });
-
+            
             assemblyArea.addEventListener('dragleave', () => {
                 assemblyArea.classList.remove('drag-over');
             });
-
+            
             assemblyArea.addEventListener('drop', (e) => {
                 e.preventDefault();
                 assemblyArea.classList.remove('drag-over');
                 
-                const chunkText = e.dataTransfer.getData('text/plain');
-                assembledChunks.push(chunkText);
+                const droppedData = JSON.parse(e.dataTransfer.getData('application/json'));
                 
-                // Hide the dragged chunk
-                const draggedChunk = document.querySelector(`[data-chunk="${chunkText}"]`);
-                if (draggedChunk) {
-                    draggedChunk.style.display = 'none';
+                // Find and move the original chunk element instead of creating a copy
+                const originalChunk = document.querySelector(`.chunk[data-chunk="${droppedData.chunk}"][draggable="true"]`);
+                
+                if (originalChunk) {
+                    // Remove placeholder if present
+                    const placeholder = assemblyArea.querySelector('.assembly-placeholder');
+                    if (placeholder) {
+                        placeholder.remove();
+                    }
+                    
+                    // Modify the original chunk for assembly area
+                    originalChunk.draggable = false;
+                    originalChunk.style.cursor = 'default';
+                    
+                    // Move the original chunk to assembly area
+                    assemblyArea.appendChild(originalChunk);
                 }
-                
-                // Update assembly area
-                assemblyArea.innerHTML = `
-                    <div style="font-family: var(--font-family-headers); font-size: var(--font-size-lg); color: var(--color-black);">
-                        ${assembledChunks.join(' - ')}
-                    </div>
-                `;
                 
                 // Check if complete
                 const activity = currentState.activities[currentState.currentActivityIndex];
+                const assembledChunks = Array.from(assemblyArea.querySelectorAll('.chunk')).map(c => c.textContent);
+                
                 if (assembledChunks.length === activity.word.phonics.length) {
                     const isCorrect = assembledChunks.join('') === activity.word.phonics.join('');
                     
                     if (isCorrect) {
+                        // Correct order - GREEN feedback
                         assemblyArea.style.borderColor = 'var(--color-success)';
-                        assemblyArea.style.backgroundColor = 'var(--color-success)';
-                        assemblyArea.style.color = 'white';
-                        continueBtn.textContent = 'Correct! Continue';
+                        assemblyArea.style.backgroundColor = 'var(--color-success-light)'; // Light green
+                        
                         continueBtn.disabled = false;
-                        continueBtn.className = 'btn btn-primary btn-lg';
+                        continueBtn.textContent = 'Continue';
+                        continueBtn.className = 'btn btn-secondary btn-lg';
                     } else {
+                        // Wrong order - RED feedback
                         assemblyArea.style.borderColor = 'var(--color-error)';
-                        continueBtn.textContent = 'Try again or Continue';
+                        assemblyArea.style.backgroundColor = 'var(--color-error-light)'; // Light red
+                        
                         continueBtn.disabled = false;
+                        continueBtn.textContent = 'Try Again!';
                         continueBtn.className = 'btn btn-secondary btn-lg';
                     }
+                } else {
+                    // Not complete yet - neutral state
+                    assemblyArea.style.borderColor = 'var(--color-primary)';
+                    assemblyArea.style.backgroundColor = 'var(--color-primary-light)';
+                    
+                    continueBtn.disabled = true;
+                    continueBtn.textContent = 'Build the word first';
+                    continueBtn.className = 'btn btn-secondary btn-lg';
                 }
             });
         }
 
-        function setupSpellingDragDrop() {
-            const letterSlots = document.querySelectorAll('.letter-slot');
-            const letterOptions = document.querySelectorAll('.letter-option');
+
+        function setupPhonicsReviewTTS() {
+            const phonicsReviewTTS = document.getElementById('phonicsReviewTTS');
+            
+            if (phonicsReviewTTS) {
+                phonicsReviewTTS.addEventListener('click', () => {
+                    console.log('🔊 Playing phonics review TTS (simulated)');
+                    
+                    phonicsReviewTTS.classList.add('playing');
+                    setTimeout(() => {
+                        phonicsReviewTTS.classList.remove('playing');
+                    }, 1500);
+                });
+            }
+        }
+        
+        function setupPhonicsLearningSequence() {
+            const chunkLearningSection = document.getElementById('chunkLearningSection');
+            const chunkAssemblySection = document.getElementById('chunkAssemblySection');
             const continueBtn = document.getElementById('continueBtn');
-            let filledSlots = 0;
-
-            letterOptions.forEach(option => {
-                option.addEventListener('dragstart', (e) => {
-                    if (option.classList.contains('used')) {
-                        e.preventDefault();
-                        return;
-                    }
-                    e.dataTransfer.setData('text/plain', option.getAttribute('data-letter'));
-                    option.style.opacity = '0.5';
+            const relatedWords = document.getElementById('relatedWords');
+            const phonicsTTSBtn = document.getElementById('phonicsTTSBtn');
+            const assemblyArea = document.getElementById('assemblyArea');
+            const phoneticChunks = document.getElementById('phoneticChunks');
+            const phonicsWordCard = document.getElementById('phonicsWordCard');
+            const resetAssemblyBtn = document.getElementById('resetAssemblyBtn');
+            
+            let currentStep = 1; // 1: Chunk Learning, 2: Chunk Assembly
+            
+            // TTS for phonics word card
+            if (phonicsWordCard) {
+                phonicsWordCard.addEventListener('click', () => {
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    
+                    // Visual feedback
+                    phonicsWordCard.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        phonicsWordCard.style.transform = 'scale(1)';
+                    }, 150);
                 });
-
-                option.addEventListener('dragend', () => {
-                    option.style.opacity = '1';
-                });
-            });
-
-            letterSlots.forEach(slot => {
-                slot.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    if (!slot.textContent) {
-                        slot.style.borderColor = 'var(--color-primary)';
-                        slot.style.backgroundColor = 'var(--color-primary-light)';
-                    }
-                });
-
-                slot.addEventListener('dragleave', () => {
-                    slot.style.borderColor = 'var(--color-gray-300)';
-                    slot.style.backgroundColor = 'var(--color-white)';
-                });
-
-                slot.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    
-                    if (slot.textContent) return; // Already filled
-                    
-                    const letter = e.dataTransfer.getData('text/plain');
-                    const targetLetter = slot.getAttribute('data-target');
-                    
-                    slot.textContent = letter.toUpperCase();
-                    slot.classList.add('filled');
-                    slot.style.borderColor = 'var(--color-success)';
-                    slot.style.backgroundColor = 'var(--color-white)';
-                    
-                    // Mark letter as used
-                    const usedOption = document.querySelector(`[data-letter="${letter}"]`);
-                    if (usedOption) {
-                        usedOption.classList.add('used');
-                    }
-                    
-                    filledSlots++;
-                    
-                    if (filledSlots === letterSlots.length) {
-                        // Check if correct
-                        const activity = currentState.activities[currentState.currentActivityIndex];
-                        const spelled = Array.from(letterSlots).map(slot => slot.textContent.toLowerCase()).join('');
-                        const correct = activity.word.word.toLowerCase();
-                        
-                        if (spelled === correct) {
-                            letterSlots.forEach(s => {
-                                s.style.borderColor = 'var(--color-success)';
-                                s.style.color = 'var(--color-success)';
-                            });
-                            continueBtn.textContent = 'Correct! Continue';
-                            continueBtn.disabled = false;
-                            continueBtn.className = 'btn btn-primary btn-lg';
-                        } else {
-                            letterSlots.forEach(s => {
-                                s.style.borderColor = 'var(--color-error)';
-                                s.style.color = 'var(--color-error)';
-                            });
-                            continueBtn.textContent = 'Try again or Continue';
-                            continueBtn.disabled = false;
-                            continueBtn.className = 'btn btn-secondary btn-lg';
+            }
+            
+            // Activity 1: Populate related words that share chunks
+            populateRelatedWords();
+            
+            function populateRelatedWords() {
+                const activity = currentState.activities[currentState.currentActivityIndex];
+                const targetChunks = activity.word.phonics;
+                
+                // Find other words in lesson that share chunks
+                const relatedWordsFound = [];
+                currentState.words.forEach(word => {
+                    if (word.id !== activity.word.id) {
+                        const hasSharedChunk = word.phonics.some(chunk => targetChunks.includes(chunk));
+                        if (hasSharedChunk) {
+                            relatedWordsFound.push(word.word);
                         }
                     }
                 });
-
-                // Click to clear
+                
+                // Add some common examples if we don't have enough
+                const commonRelatedWords = {
+                    'at': ['cat', 'bat', 'hat', 'rat'],
+                    'og': ['dog', 'log', 'frog', 'hog'],
+                    'c': ['cat', 'car', 'cup', 'can'],
+                    'd': ['dog', 'dig', 'dot', 'den'],
+                    'b': ['bird', 'bee', 'big', 'box']
+                };
+                
+                targetChunks.forEach(chunk => {
+                    if (commonRelatedWords[chunk]) {
+                        commonRelatedWords[chunk].forEach(word => {
+                            if (!relatedWordsFound.includes(word) && word !== activity.word.word) {
+                                relatedWordsFound.push(word);
+                            }
+                        });
+                    }
+                });
+                
+                // Display related words (limit to 4-5)
+                const wordsToShow = relatedWordsFound.slice(0, 5);
+                relatedWords.innerHTML = wordsToShow.map(word => `
+                    <span style="display: inline-block; background-color: var(--color-gray-100); padding: var(--space-2) var(--space-3); margin: var(--space-1); border-radius: var(--border-radius-md); font-family: var(--font-family-body); font-size: var(--font-size-sm);">${word}</span>
+                `).join('');
+                
+                console.log('🔗 Related words for', activity.word.word, ':', wordsToShow);
+            }
+            
+            // Store reference to handle different behaviors
+            window.phonicsLearningStep = currentStep;
+            window.startChunkAssembly = startChunkAssembly;
+            
+            function startChunkAssembly() {
+                console.log('🎯 Starting Activity 2: Chunk Assembly');
+                currentStep = 2;
+                
+                // Hide chunk learning, show assembly
+                chunkLearningSection.style.display = 'none';
+                chunkAssemblySection.style.display = 'block';
+                
+                // Update continue button
+                continueBtn.textContent = 'Listen first, then build the word';
+                continueBtn.disabled = true;
+                continueBtn.className = 'btn btn-secondary btn-lg';
+                
+                // Setup chunk assembly with distractors
+                setupChunkAssemblyWithDistractors();
+                
+                // Setup TTS button
+                phonicsTTSBtn.addEventListener('click', () => {
+                    console.log('🔊 Playing phonics TTS (simulated)');
+                    
+                    // Subtle visual feedback for TTS
+                    phonicsTTSBtn.classList.add('playing');
+                    
+                    setTimeout(() => {
+                        phonicsTTSBtn.classList.remove('playing');
+                        
+                        // Enable drag-drop after TTS
+                        continueBtn.textContent = 'Build the word first';
+                        enableDragDropForAssembly();
+                    }, 1500);
+                });
+            }
+            
+            function setupChunkAssemblyWithDistractors() {
+                const activity = currentState.activities[currentState.currentActivityIndex];
+                const correctChunks = activity.word.phonics;
+                
+                // Add distractor chunks
+                const distractorChunks = [];
+                currentState.words.forEach(word => {
+                    if (word.id !== activity.word.id) {
+                        word.phonics.forEach(chunk => {
+                            if (!correctChunks.includes(chunk) && !distractorChunks.includes(chunk)) {
+                                distractorChunks.push(chunk);
+                            }
+                        });
+                    }
+                });
+                
+                // Add common distractors
+                const commonDistractors = ['ing', 'ed', 'er', 'ly', 'un', 're', 'th', 'ch', 'sh'];
+                commonDistractors.forEach(distractor => {
+                    if (!correctChunks.includes(distractor) && !distractorChunks.includes(distractor)) {
+                        distractorChunks.push(distractor);
+                    }
+                });
+                
+                // Combine correct + 2-3 distractors and shuffle
+                const allChunks = [...correctChunks, ...distractorChunks.slice(0, 3)].sort(() => Math.random() - 0.5);
+                
+                phoneticChunks.innerHTML = allChunks.map((chunk, index) => `
+                    <div class="chunk" draggable="true" data-chunk="${chunk}" data-index="${index}" data-correct="${correctChunks.includes(chunk)}">${chunk}</div>
+                `).join('');
+                
+                console.log('🧩 Assembly chunks generated:', allChunks);
+            }
+            
+            function enableDragDropForAssembly() {
+                // Use existing drag-drop setup
+                setupDragAndDrop();
+                
+                // Show reset button when drag-drop becomes active
+                if (resetAssemblyBtn) {
+                    resetAssemblyBtn.style.display = 'inline-flex';
+                    
+                    // Reset button functionality - use duplication-safe clearing
+                    resetAssemblyBtn.addEventListener('click', () => {
+                        const assemblyArea = document.getElementById('assemblyArea');
+                        const assembledChunks = Array.from(assemblyArea.querySelectorAll('.chunk'));
+                        const originalContainer = document.getElementById('phoneticChunks');
+                        
+                        // Check for duplicates before moving chunks back
+                        assembledChunks.forEach(chunk => {
+                            const existingChunk = originalContainer.querySelector(`[data-chunk="${chunk.dataset.chunk}"]`);
+                            
+                            if (!existingChunk) {
+                                // Safe to move back
+                                chunk.draggable = true;
+                                chunk.style.cursor = 'grab';
+                                chunk.remove();
+                                originalContainer.appendChild(chunk);
+                            } else {
+                                // Just remove duplicate
+                                chunk.remove();
+                            }
+                        });
+                        
+                        // Restore placeholder and neutral state
+                        assemblyArea.innerHTML = '<div class="assembly-placeholder">Drag chunks here to build the word</div>';
+                        assemblyArea.style.borderColor = 'var(--color-gray-300)';
+                        assemblyArea.style.backgroundColor = 'var(--color-gray-50)';
+                        continueBtn.disabled = true;
+                        continueBtn.textContent = 'Build the word first';
+                        continueBtn.className = 'btn btn-secondary btn-lg';
+                        
+                        console.log('🔄 Reset button: Assembly area cleared (duplication-safe)');
+                    });
+                }
+            }
+        }
+        
+        function setupSpellingLearningSequence() {
+            const spellingFlipCard = document.getElementById('spellingFlipCard');
+            const wordFlipSection = document.getElementById('wordFlipSection');
+            const letterRevealSection = document.getElementById('letterRevealSection');
+            const spellingPracticeSection = document.getElementById('spellingPracticeSection');
+            const continueBtn = document.getElementById('continueBtn');
+            const revealStatus = document.getElementById('revealStatus');
+            
+            let currentStep = 1; // 1: Flip Card, 2: Letter Reveal, 3: Auto-TTS, 4: Practice
+            let hasFlipped = false;
+            
+            // Step 1: Flippable Card - Auto-TTS on flip, then trigger Step 2
+            function handleCardFlip() {
+                if (!hasFlipped) {
+                    spellingFlipCard.classList.toggle('flipped');
+                    hasFlipped = true;
+                    
+                    console.log('🔊 Step 1: Card flipped - playing auto-TTS (simulated)');
+                    
+                    // Auto-play TTS when flipped to word side
+                    setTimeout(() => {
+                        // After TTS completes, automatically start letter reveal
+                        startLetterRevealAnimation();
+                    }, 1500); // Simulate TTS duration
+                }
+            }
+            
+            if (spellingFlipCard) {
+                // Click to flip
+                spellingFlipCard.addEventListener('click', handleCardFlip);
+                
+                // Keyboard support
+                spellingFlipCard.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleCardFlip();
+                    }
+                });
+            }
+            
+            function startLetterRevealAnimation() {
+                console.log('✨ Step 2: Starting letter reveal animation');
+                currentStep = 2;
+                
+                // Hide flip section, show reveal section
+                wordFlipSection.style.display = 'none';
+                letterRevealSection.style.display = 'block';
+                
+                // Hide continue button during animation
+                continueBtn.style.display = 'none';
+                
+                const revealSlots = document.querySelectorAll('.reveal-slot');
+                let revealIndex = 0;
+                
+                function revealNextLetter() {
+                    if (revealIndex < revealSlots.length) {
+                        const slot = revealSlots[revealIndex];
+                        slot.style.transition = 'opacity 0.3s ease-in-out';
+                        slot.style.opacity = '1';
+                        slot.classList.add('filled');
+                        
+                        
+                        revealIndex++;
+                        setTimeout(revealNextLetter, 500); // 0.5s delay between letters
+                    } else {
+                        // All letters revealed - move to Step 3: Auto-play TTS
+                        setTimeout(() => {
+                            playAutoTTS();
+                        }, 500);
+                    }
+                }
+                
+                revealNextLetter();
+            }
+            
+            function playAutoTTS() {
+                console.log('🔊 Step 3: Auto-playing TTS after full sequence');
+                currentStep = 3;
+                
+                revealStatus.textContent = 'Playing word pronunciation...';
+                revealStatus.style.color = 'var(--color-primary)';
+                
+                // Hide continue button during sequence
+                continueBtn.style.display = 'none';
+                
+                // Simulate auto-TTS
+                setTimeout(() => {
+                    startDragDropPractice();
+                }, 1500); // Simulate TTS duration
+            }
+            
+            function startDragDropPractice() {
+                console.log('🎯 Step 4: Starting drag-and-drop practice');
+                currentStep = 4;
+                
+                // Hide reveal section, show practice section
+                letterRevealSection.style.display = 'none';
+                spellingPracticeSection.style.display = 'block';
+                
+                // Show and setup continue button for when practice is complete
+                continueBtn.style.display = 'block';
+                continueBtn.textContent = 'Complete the spelling practice';
+                continueBtn.disabled = true;
+                continueBtn.className = 'btn btn-secondary btn-lg';
+                
+                // Setup touch-to-fill typing for practice (no distractors)
+                setupSpellingPracticeTyping();
+            }
+        }
+        
+        function setupSpellingPracticeTyping() {
+            const practiceSlots = document.querySelectorAll('.practice-slot.typing-slot');
+            const practiceOptions = document.querySelectorAll('#practiceOptions .typing-option');
+            const continueBtn = document.getElementById('continueBtn');
+            let currentSlot = null;
+            let filledCount = 0;
+            
+            // Touch-to-fill typing system for practice (exact letters only, no distractors)
+            practiceSlots.forEach(slot => {
                 slot.addEventListener('click', () => {
-                    if (slot.textContent) {
+                    if (slot.classList.contains('filled')) return;
+                    
+                    // Clear previous focused slot
+                    practiceSlots.forEach(s => s.classList.remove('focused'));
+                    
+                    // Focus current slot
+                    slot.classList.add('focused');
+                    currentSlot = slot;
+                    
+                    console.log('📝 Practice: Selected slot position:', slot.dataset.position);
+                });
+            });
+            
+            practiceOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    if (!currentSlot || option.classList.contains('used')) return;
+                    
+                    const letter = option.dataset.letter;
+                    
+                    // Fill the slot
+                    currentSlot.textContent = letter.toUpperCase();
+                    currentSlot.classList.add('filled');
+                    currentSlot.classList.remove('focused');
+                    currentSlot.style.borderColor = 'var(--color-success)';
+                    currentSlot.style.backgroundColor = 'var(--color-white)';
+                    currentSlot.style.color = 'var(--color-success)';
+                    
+                    // Mark option as used
+                    option.classList.add('used');
+                    filledCount++;
+                    
+                    
+                    // Auto-focus next empty slot
+                    const nextEmptySlot = Array.from(practiceSlots).find(s => !s.classList.contains('filled'));
+                    if (nextEmptySlot) {
+                        practiceSlots.forEach(s => s.classList.remove('focused'));
+                        nextEmptySlot.classList.add('focused');
+                        currentSlot = nextEmptySlot;
+                    } else {
+                        currentSlot = null;
+                    }
+                    
+                    // Check if all slots filled
+                    if (filledCount === practiceSlots.length) {
+                        const activity = currentState.activities[currentState.currentActivityIndex];
+                        const spelled = Array.from(practiceSlots).map(s => s.textContent.toLowerCase()).join('');
+                        const correct = activity.word.word.toLowerCase();
+                        
+                        console.log('🔍 Practice spelling check:', spelled, 'vs', correct);
+                        
+                        if (spelled === correct) {
+                            // Correct - GREEN feedback
+                            console.log('✅ Practice completed successfully!');
+                            continueBtn.disabled = false;
+                            continueBtn.textContent = 'Continue';
+                            continueBtn.className = 'btn btn-secondary btn-lg';
+                            
+                            // Visual success feedback
+                            practiceSlots.forEach(s => {
+                                s.style.borderColor = 'var(--color-success)';
+                                s.style.color = 'var(--color-success)';
+                                s.style.backgroundColor = 'var(--color-success-light)'; // Light green
+                            });
+                        } else {
+                            // Wrong - RED feedback
+                            console.log('❌ Practice spelling incorrect');
+                            continueBtn.disabled = false;
+                            continueBtn.textContent = 'Try Again!';
+                            continueBtn.className = 'btn btn-secondary btn-lg';
+                            
+                            // Visual error feedback
+                            practiceSlots.forEach(s => {
+                                s.style.borderColor = 'var(--color-error)';
+                                s.style.color = 'var(--color-error)';
+                                s.style.backgroundColor = 'var(--color-error-light)'; // Light red
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Clear functionality (double-click slot)
+            practiceSlots.forEach(slot => {
+                slot.addEventListener('dblclick', () => {
+                    if (slot.classList.contains('filled')) {
                         const letter = slot.textContent.toLowerCase();
-                        const option = document.querySelector(`[data-letter="${letter}"]`);
+                        const option = Array.from(practiceOptions).find(opt => 
+                            opt.dataset.letter === letter && opt.classList.contains('used')
+                        );
                         if (option) {
                             option.classList.remove('used');
                         }
                         
                         slot.textContent = '';
-                        slot.classList.remove('filled');
+                        slot.classList.remove('filled', 'focused');
                         slot.style.borderColor = 'var(--color-gray-300)';
                         slot.style.color = 'var(--color-black)';
-                        filledSlots--;
+                        slot.style.backgroundColor = 'var(--color-white)';
+                        filledCount--;
                         
                         continueBtn.disabled = true;
-                        continueBtn.textContent = 'Complete the spelling';
+                        continueBtn.textContent = 'Complete the spelling practice';
                         continueBtn.className = 'btn btn-secondary btn-lg';
                     }
                 });
             });
+            
+            // Auto-focus first slot initially
+            if (practiceSlots.length > 0) {
+                practiceSlots[0].classList.add('focused');
+                currentSlot = practiceSlots[0];
+            }
+        }
+
+        function setupSpellingTyping() {
+            const spellingImage = document.getElementById('spellingImage');
+            const letterSlots = document.querySelectorAll('.typing-slot');
+            const letterOptions = document.querySelectorAll('.typing-option');
+            const continueBtn = document.getElementById('continueBtn');
+            let currentSlot = null;
+            let filledCount = 0;
+            
+            // Image TTS functionality
+            if (spellingImage) {
+                spellingImage.addEventListener('click', () => {
+                    console.log('🔊 Playing spelling review image TTS (simulated)');
+                    spellingImage.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        spellingImage.style.transform = '';
+                    }, 200);
+                });
+            }
+            
+            // Touch-to-fill typing system
+            letterSlots.forEach(slot => {
+                slot.addEventListener('click', () => {
+                    if (slot.classList.contains('filled')) return;
+                    
+                    // Clear previous focused slot
+                    letterSlots.forEach(s => s.classList.remove('focused'));
+                    
+                    // Focus current slot
+                    slot.classList.add('focused');
+                    currentSlot = slot;
+                    
+                    console.log('📝 Selected slot position:', slot.dataset.position);
+                });
+            });
+            
+            letterOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    if (!currentSlot || option.classList.contains('used')) return;
+                    
+                    const letter = option.dataset.letter;
+                    const targetLetter = currentSlot.dataset.target;
+                    
+                    // Fill the slot
+                    currentSlot.textContent = letter.toUpperCase();
+                    currentSlot.classList.add('filled');
+                    currentSlot.classList.remove('focused');
+                    
+                    // Mark option as used
+                    option.classList.add('used');
+                    filledCount++;
+                    
+                    
+                    // Auto-focus next empty slot
+                    const nextEmptySlot = Array.from(letterSlots).find(s => !s.classList.contains('filled'));
+                    if (nextEmptySlot) {
+                        letterSlots.forEach(s => s.classList.remove('focused'));
+                        nextEmptySlot.classList.add('focused');
+                        currentSlot = nextEmptySlot;
+                    } else {
+                        currentSlot = null;
+                    }
+                    
+                    // Check if complete
+                    if (filledCount === letterSlots.length) {
+                        checkSpelling();
+                    }
+                });
+            });
+            
+            function checkSpelling() {
+                const activity = currentState.activities[currentState.currentActivityIndex];
+                const spelled = Array.from(letterSlots).map(s => s.textContent.toLowerCase()).join('');
+                const correct = activity.word.word.toLowerCase();
+                
+                console.log('🔍 Spelling check:', spelled, 'vs', correct);
+                
+                if (spelled === correct) {
+                    // Correct - GREEN feedback
+                    letterSlots.forEach(s => {
+                        s.style.borderBottomColor = 'var(--color-success)';
+                        s.style.color = 'var(--color-success)';
+                        s.style.backgroundColor = 'transparent';
+                    });
+                    
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Continue';
+                    continueBtn.className = 'btn btn-secondary btn-lg';
+                } else {
+                    // Wrong - RED feedback
+                    letterSlots.forEach(s => {
+                        s.style.borderBottomColor = 'var(--color-error)';
+                        s.style.color = 'var(--color-error)';
+                        s.style.backgroundColor = 'transparent';
+                    });
+                    
+                    continueBtn.disabled = false;
+                    continueBtn.textContent = 'Try Again!';
+                    continueBtn.className = 'btn btn-secondary btn-lg';
+                }
+            }
+            
+            // Clear functionality (double-click slot)
+            letterSlots.forEach(slot => {
+                slot.addEventListener('dblclick', () => {
+                    if (slot.classList.contains('filled')) {
+                        const letter = slot.textContent.toLowerCase();
+                        const usedOption = Array.from(letterOptions).find(opt => 
+                            opt.dataset.letter === letter && opt.classList.contains('used')
+                        );
+                        if (usedOption) {
+                            usedOption.classList.remove('used');
+                        }
+                        
+                        slot.textContent = '';
+                        slot.classList.remove('filled', 'focused');
+                        slot.style.borderColor = 'var(--color-gray-300)';
+                        slot.style.color = 'var(--color-black)';
+                        slot.style.backgroundColor = 'var(--color-white)';
+                        filledCount--;
+                        
+                        // Reset continue button
+                        continueBtn.disabled = true;
+                        continueBtn.textContent = 'Complete the spelling';
+                        continueBtn.className = 'btn btn-secondary btn-lg';
+                        
+                        // Reset other slots to neutral if needed
+                        if (filledCount === 0) {
+                            letterSlots.forEach(s => {
+                                s.style.borderColor = 'var(--color-gray-300)';
+                                s.style.color = 'var(--color-black)';
+                                s.style.backgroundColor = 'var(--color-white)';
+                            });
+                        }
+                    }
+                });
+            });
+            
+            // Auto-focus first slot initially
+            if (letterSlots.length > 0) {
+                letterSlots[0].classList.add('focused');
+                currentSlot = letterSlots[0];
+            }
         }
 
         function setupActivityActions() {
             const continueBtn = document.getElementById('continueBtn');
             if (continueBtn) {
                 continueBtn.addEventListener('click', () => {
-                    completeActivity();
+                    // Check if this is a "Try Again!" button or regular continue
+                    if (continueBtn.textContent === 'Try Again!') {
+                        // Reset the current activity instead of advancing
+                        console.log('🔄 Try Again button clicked - resetting activity');
+                        renderCurrentActivity();
+                    } else if (continueBtn.textContent === 'Continue to Practice' && window.phonicsLearningStep === 1) {
+                        // Special handling for phonics learning sequence
+                        console.log('🎯 Phonics: Moving from chunk learning to assembly');
+                        if (window.startChunkAssembly) {
+                            window.startChunkAssembly();
+                            window.phonicsLearningStep = 2;
+                        }
+                    } else {
+                        // Normal continue behavior
+                        completeActivity();
+                    }
                 });
             }
         }
 
         function completeActivity() {
+            console.log('✅ Activity completed');
+            console.log('Current activity index:', currentState.currentActivityIndex);
+            console.log('Total activities:', currentState.activities.length);
+            
             const activity = currentState.activities[currentState.currentActivityIndex];
+            console.log('Completed activity:', activity);
             
             // Mark activity as completed
             const activityKey = `${activity.word.id}_${activity.type}`;
             currentState.progress[activityKey] = {
                 completed: true,
-                timestamp: new Date().toISOString()
+                timestamp: Date.now()
             };
-            
-            saveProgress();
             
             // Move to next activity
             currentState.currentActivityIndex++;
+            console.log('Moving to next activity index:', currentState.currentActivityIndex);
             
+            // Update UI
             if (currentState.currentActivityIndex >= currentState.activities.length) {
+                console.log('🎉 All activities completed, showing completion');
                 showCompletion();
             } else {
+                console.log('📱 Updating UI for next activity');
                 updateProgressIndicator();
                 renderCurrentActivity();
             }
@@ -1226,7 +2222,7 @@
                         Your progress has been saved automatically.
                     </div>
                     <div class="activity-actions">
-                        <button class="btn btn-primary btn-lg" id="returnToDashboard">Return to Dashboard</button>
+                        <button class="btn btn-secondary btn-lg" id="returnToDashboard">Return to Dashboard</button>
                     </div>
                 </div>
             `;
@@ -1252,11 +2248,39 @@
         }
 
         function setupEventListeners() {
-            const skipBtn = document.getElementById('skipBtn'); 
+            const backBtn = document.getElementById('backBtn');
+            const skipBtn = document.getElementById('skipBtn');
             const exitBtn = document.getElementById('exitBtn');
-
-            skipBtn.addEventListener('click', skipActivity);
-            exitBtn.addEventListener('click', confirmExit);
+            
+            if (backBtn) {
+                backBtn.addEventListener('click', goBackActivity);
+            }
+            
+            if (skipBtn) {
+                skipBtn.addEventListener('click', skipActivity);
+            }
+            
+            if (exitBtn) {
+                exitBtn.addEventListener('click', () => {
+                    console.log('🚪 Exit button clicked - would return to dashboard in real app');
+                    if (confirm('Exit activities?')) {
+                        returnToStudentDashboard();
+                    }
+                });
+            }
+        }
+        
+        function goBackActivity() {
+            console.log('⬅️ Going back to previous activity');
+            
+            if (currentState.currentActivityIndex > 0) {
+                currentState.currentActivityIndex--;
+                updateProgressIndicator();
+                renderCurrentActivity();
+            } else {
+                console.log('Already at first activity');
+                // Could return to lesson selection or dashboard in real app
+            }
         }
 
         function redirectToHome() {
@@ -1296,11 +2320,11 @@
         }
 
         // Export for testing
-        window.activitiesController = {
+        window.activitiesTest = {
             currentState,
             completeActivity,
             skipActivity,
-            loadLessonData
+            SAMPLE_LESSON_DATA
         };
     </script>
     
