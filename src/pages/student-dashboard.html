@@ -457,13 +457,7 @@
                         throw new Error('Incomplete user profile');
                     }
 
-                    // Check current role
-                    const currentRole = localStorage.getItem('currentRole');
-                    if (currentRole !== 'student') {
-                        // Redirect to role selection
-                        window.location.href = 'index.html';
-                        return;
-                    }
+                    // Role validation is handled by navigation.js validatePageAccess
 
                 } catch (error) {
                     console.error('Invalid user settings or role:', error);
@@ -476,12 +470,26 @@
                 const urlParams = new URLSearchParams(window.location.search);
                 const addLessonId = urlParams.get('addLesson');
                 
-                if (addLessonId) {
+                // Also check localStorage for pending lesson (from navigation system)  
+                const pendingLessonId = localStorage.getItem('pendingSharedLesson');
+                
+                
+                const lessonIdToProcess = addLessonId || pendingLessonId;
+                
+                if (lessonIdToProcess) {
                     try {
-                        await this.addSharedLesson(addLessonId);
-                        // Clean URL after adding lesson
-                        const cleanUrl = window.location.pathname;
-                        window.history.replaceState({}, document.title, cleanUrl);
+                        console.log('Processing shared lesson:', lessonIdToProcess);
+                        await this.addSharedLesson(lessonIdToProcess);
+                        
+                        // Clean up after processing
+                        if (pendingLessonId) {
+                            localStorage.removeItem('pendingSharedLesson');
+                            console.log('Cleared pending lesson from localStorage');
+                        }
+                        if (addLessonId) {
+                            const cleanUrl = window.location.pathname;
+                            window.history.replaceState({}, document.title, cleanUrl);
+                        }
                     } catch (error) {
                         console.error('Failed to add shared lesson:', error);
                     }
@@ -489,57 +497,155 @@
             }
 
             async addSharedLesson(lessonId) {
-                // For prototype, simulate adding a shared lesson
-                // In real implementation, this would fetch from teacher's published lessons
-                const sharedLesson = this.createSampleLesson(lessonId);
-                
-                // Check if lesson already exists
-                const existingLessons = JSON.parse(localStorage.getItem('studentLessons') || '[]');
-                const lessonExists = existingLessons.some(lesson => lesson.id === lessonId);
-                
-                if (!lessonExists) {
-                    existingLessons.push(sharedLesson);
-                    localStorage.setItem('studentLessons', JSON.stringify(existingLessons));
-                    console.log(`Added shared lesson: ${lessonId}`);
+                try {
+                    // Try to get the published lesson from localStorage
+                    const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                    const publishedLesson = publishedLessons[lessonId];
+                    
+                    if (!publishedLesson) {
+                        // LESSON SHARING FAILURE - Show explicit error instead of silent fallback
+                        console.error(`❌ LESSON SHARING FAILURE: Lesson ${lessonId} not found in published lessons`);
+                        console.log('Available published lessons:', Object.keys(publishedLessons));
+                        
+                        // Show user-friendly error message
+                        this.showLessonSharingError(lessonId);
+                        return;
+                    }
+
+                    // Verify lesson data integrity
+                    if (!publishedLesson.schedule || !publishedLesson.stats) {
+                        console.error(`❌ LESSON DATA INCOMPLETE: Lesson ${lessonId} missing required data`);
+                        this.showLessonSharingError(lessonId, 'The shared lesson appears to be incomplete.');
+                        return;
+                    }
+
+                    // Convert published lesson to student lesson format
+                    const studentLesson = this.convertPublishedToStudentLesson(publishedLesson);
+                    
+                    // Add to student lessons
+                    await this.addLessonToStudentList(studentLesson);
+                    
+                    // Show success message
+                    console.log('✅ Successfully added shared lesson:', studentLesson.title);
+                    this.showLessonAddedMessage(studentLesson.title);
+                    
+                } catch (error) {
+                    console.error('❌ Failed to add shared lesson:', error);
+                    this.showLessonSharingError(lessonId, 'An unexpected error occurred while accessing the lesson.');
                 }
             }
 
-            createSampleLesson(lessonId) {
-                const sampleTitles = ['Animal Words', 'Space Adventure', 'Garden Friends'];
-                const sampleCreators = ['Ms. Anderson', 'Mr. Johnson', 'Mrs. Chen'];
+            async addLessonToStudentList(lesson) {
+                // Check if lesson already exists
+                const existingLessons = JSON.parse(localStorage.getItem('studentLessons') || '[]');
+                const lessonExists = existingLessons.some(l => l.id === lesson.id);
+                
+                if (!lessonExists) {
+                    existingLessons.push(lesson);
+                    localStorage.setItem('studentLessons', JSON.stringify(existingLessons));
+                    console.log(`Added lesson: ${lesson.id} - ${lesson.title}`);
+                } else {
+                    console.log(`Lesson ${lesson.id} already exists in student lessons`);
+                }
+            }
+
+            convertPublishedToStudentLesson(publishedLesson) {
+                // Calculate student lesson format from published lesson
+                const stats = publishedLesson.stats;
                 
                 return {
-                    id: lessonId || `lesson-${Date.now()}`,
-                    title: sampleTitles[Math.floor(Math.random() * sampleTitles.length)],
-                    creator: sampleCreators[Math.floor(Math.random() * sampleCreators.length)],
-                    wordCount: Math.floor(Math.random() * 20) + 10,
-                    duration: Math.floor(Math.random() * 30) + 15,
-                    totalWords: Math.floor(Math.random() * 20) + 10,
-                    completedWords: Math.floor(Math.random() * 10),
-                    totalDays: Math.floor(Math.random() * 5) + 3,
-                    currentDay: Math.floor(Math.random() * 3) + 1,
-                    completedDays: Math.floor(Math.random() * 2),
-                    dayProgress: this.generateDayProgress()
+                    id: publishedLesson.id,
+                    title: publishedLesson.title,
+                    creator: 'Teacher', // Default since we don't track creator names yet
+                    wordCount: stats.totalWords,
+                    duration: stats.estimatedDuration,
+                    totalWords: stats.totalWords,
+                    completedWords: 0, // New lesson, no progress
+                    totalDays: stats.totalDays,
+                    currentDay: 1,
+                    completedDays: 0,
+                    dayProgress: this.generateDayProgressFromSchedule(stats.totalDays),
+                    schedule: publishedLesson.schedule, // Store original schedule
+                    addedAt: new Date().toISOString()
                 };
             }
 
-            generateDayProgress() {
-                const totalDays = Math.floor(Math.random() * 5) + 3;
-                const currentDay = Math.floor(Math.random() * totalDays) + 1;
+            generateDayProgressFromSchedule(totalDays) {
                 const progress = [];
-                
                 for (let i = 1; i <= totalDays; i++) {
-                    if (i < currentDay) {
-                        progress.push({ day: i, status: 'completed' });
-                    } else if (i === currentDay) {
+                    if (i === 1) {
                         progress.push({ day: i, status: 'current' });
                     } else {
                         progress.push({ day: i, status: 'locked' });
                     }
                 }
-                
                 return progress;
             }
+
+            showLessonAddedMessage(lessonTitle) {
+                // Create and show success message
+                const message = document.createElement('div');
+                message.className = 'success-message';
+                message.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #f0fdf4;
+                    border: 1px solid #bbf7d0;
+                    border-radius: 8px;
+                    padding: 12px 16px;
+                    color: #166534;
+                    font-size: 14px;
+                    z-index: 1000;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    max-width: 300px;
+                `;
+                
+                message.innerHTML = `
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>Added lesson: "${lessonTitle}"</span>
+                `;
+                
+                document.body.appendChild(message);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (message.parentNode) {
+                        message.parentNode.removeChild(message);
+                    }
+                }, 5000);
+            }
+
+            showLessonSharingError(lessonId, customMessage = null) {
+                const message = document.createElement('div');
+                message.style.cssText = `
+                    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+                    background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B;
+                    padding: 16px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                    z-index: 1000; max-width: 400px; text-align: center;
+                    font-family: 'Quicksand', sans-serif;
+                `;
+                
+                message.innerHTML = `
+                    <div style="font-weight: 600; margin-bottom: 8px;">❌ Lesson Not Available</div>
+                    <div style="font-size: 14px; line-height: 1.4; margin-bottom: 12px;">
+                        ${customMessage || 'The lesson you\'re trying to access is not available.'}
+                    </div>
+                    <div style="font-size: 12px; color: #7F1D1D;">Lesson ID: ${lessonId}</div>
+                    <button onclick="this.remove()" style="
+                        background: #DC2626; color: white; border: none; padding: 6px 12px;
+                        border-radius: 4px; font-size: 12px; margin-top: 8px; cursor: pointer;
+                    ">OK</button>
+                `;
+                
+                document.body.appendChild(message);
+                setTimeout(() => message.remove(), 8000);
+            }
+
+            // Removed createSampleLesson() and generateDayProgress() - no longer needed after fix
 
             async loadStudentData() {
                 // Load student lessons from localStorage

@@ -12,18 +12,8 @@ if (!document.querySelector('link[href*="design-system.css"]')) {
   document.head.appendChild(link);
 }
 
-// Import unified avatar component
-let createAvatar = null;
-try {
-  // Try to import avatar component
-  import('../components/avatar.js').then(module => {
-    createAvatar = module.createAvatar;
-  }).catch(() => {
-    console.warn('Avatar component not available, using fallback');
-  });
-} catch (error) {
-  console.warn('Avatar component import failed, using fallback');
-}
+// Import unified avatar component (synchronous)
+import { createAvatar } from '../components/avatar.js';
 
 // Ensure Material Symbols font is loaded
 if (!document.querySelector('link[href*="Material+Symbols+Outlined"]')) {
@@ -158,6 +148,13 @@ class NavigationManager {
 
         // Check role requirement
         if (pageConfig.requiresRole && pageConfig.requiresRole !== this.currentRole) {
+            // Preserve lesson parameter before redirect for shared lessons
+            const urlParams = new URLSearchParams(window.location.search);
+            const addLessonParam = urlParams.get('addLesson');
+            if (addLessonParam && this.currentPage === 'student-dashboard.html') {
+                console.log('Shared lesson detected, storing for post-role-selection:', addLessonParam);
+                localStorage.setItem('pendingSharedLesson', addLessonParam);
+            }
             console.log('Invalid role for page, redirecting to role selection...');
             this.navigate('index.html', true);
             return;
@@ -1233,6 +1230,9 @@ if (document.readyState === 'loading') {
 } else {
     initializeNavigation();
 }
+
+// ES6 exports for module usage
+export { NavigationManager, NavigationUtils, NAVIGATION_CONFIG, initializeNavigation };
 
 // Assign to global namespace for non-module usage
 window.NavigationManager = NavigationManager;

@@ -245,14 +245,6 @@ const AVATAR_SIZES = {
   '2xl': 120 // Profile pages
 };
 
-// ES6 exports
-export {
-  createAvatar,
-  updateAvatar,
-  getAvatarStyles,
-  getInitials,
-  AVATAR_SIZES
-};
 
 // Auto-inject avatar styles if not already present
 if (typeof document !== 'undefined') {
@@ -265,13 +257,11 @@ if (typeof document !== 'undefined') {
   }
 }
 
-// Global namespace for non-module usage
-if (typeof window !== 'undefined') {
-  window.AvatarComponent = {
-    createAvatar,
-    updateAvatar,
-    getAvatarStyles,
-    getInitials,
-    AVATAR_SIZES
-  };
-}
+// ES6 exports only - no global window namespace needed
+export {
+  createAvatar,
+  updateAvatar,
+  getAvatarStyles,
+  getInitials,
+  AVATAR_SIZES
+};
