@@ -239,22 +239,9 @@ body {
  * that doesn't explicitly inherit from body or use design tokens
  */
 
-/* Universal body text font for all elements except headings and Material Icons */
-* {
-  font-family: var(--font-family-body);
-}
+/* Removed harmful universal font override - let CSS cascade work properly */
 
-/* Override browser default serif fonts for all text elements */
-p, span, div, section, article, aside, main, 
-blockquote, cite, q, small, strong, em, i, b, 
-ul, ol, li, dl, dt, dd, 
-table, thead, tbody, tfoot, tr, th, td,
-figcaption, caption,
-address, time, mark, del, ins, sub, sup,
-code, kbd, samp, var,
-details, summary {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed global font override - use proper CSS cascade instead */
 
 /* Ensure headings always use header font */
 h1, h2, h3, h4, h5, h6 {
@@ -299,10 +286,7 @@ time, mark, audio, video {
   font-family: inherit;
 }
 
-/* Force Quicksand for any dynamically generated content */
-[style*="font-family"] {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed harmful inline style font override - caused 3D transform issues */
 
 /* ===================================================================
    TYPOGRAPHY SYSTEM
@@ -883,9 +867,11 @@ select {
 
 /* Chip States */
 .word-chip.dragging {
-  opacity: 0.5;
-  transform: rotate(3deg);
+  opacity: 0.8;
+  transform: scale(1.05) rotate(5deg);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
   z-index: 1000;
+  cursor: grabbing;
 }
 
 .word-chip.drag-over {
@@ -938,7 +924,20 @@ select {
 
 .chip-container.drop-zone {
   border-color: var(--color-primary);
-  background: var(--color-gray-50);
+  background: var(--color-primary-light);
+  animation: magneticPulse 1.5s ease-in-out infinite;
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+@keyframes magneticPulse {
+  0%, 100% { 
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.8;
+    transform: scale(1.02);
+  }
 }
 
 .chip-container.empty::after {
@@ -1346,9 +1345,6 @@ select {
 /* ANTI-PATTERN DETECTION: These styles will highlight non-compliant fonts */
 /* Only enable during development/debugging */
 /*
-:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(.icon):not(.material-symbols-outlined) {
-  font-family: var(--font-family-body) !important;
-}
 
 [style*="font-family: Arial"],
 [style*="font-family: Helvetica"],
@@ -1361,9 +1357,7 @@ select {
 */
 
 /* FUTURE-PROOF: Handle any new HTML elements or frameworks */
-*:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(.icon):not(.material-symbols-outlined):not([class*="material"]) {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed harmful global font override - let CSS cascade work properly */
 
 /* MODAL AND DYNAMIC CONTENT ENFORCEMENT */
 .modal, .modal *, 
@@ -1377,29 +1371,11 @@ select {
 [role="combobox"], [role="combobox"] *,
 [data-modal], [data-modal] *,
 [data-popup], [data-popup] *,
-[data-dropdown], [data-dropdown] *,
-.settings-menu, .settings-menu *,
-.profile-menu, .profile-menu *,
-.navigation-menu, .navigation-menu * {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed harmful menu wildcard font overrides */
 
-/* SETTINGS MENU SPECIFIC FIX */
-.settings, .settings *,
-.user-settings, .user-settings *,
-.profile-settings, .profile-settings *,
-.menu-item, .menu-item *,
-.dropdown-item, .dropdown-item *,
-nav *, navigation * {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed harmful settings menu wildcard font overrides */
 
-/* JavaScript-generated content */
-[data-generated], [data-generated] *,
-.js-content, .js-content *,
-.dynamic-content, .dynamic-content * {
-  font-family: var(--font-family-body) !important;
-}
+/* Removed harmful JavaScript content wildcard font overrides */
 
 /* ===================================================================
    DESIGN SYSTEM VALIDATION & COMPLIANCE ENFORCEMENT
