@@ -5,6 +5,16 @@
  * Multiple activities = gray with colored dots
  */
 
+// ============================
+// CONSTANTS
+// ============================
+
+// Timeout constants for UI interactions
+const UI_TIMEOUTS = {
+  HOVER_DELAY: 500,        // Delay before showing hover tooltips (ms)
+  TOOLTIP_AUTO_HIDE: 3000  // Auto-hide timeout for tooltips (ms)
+};
+
 // Import unified createWordChip implementation
 import { createWordChip, updateChipAppearance } from '../utils/word-chip.js';
 
@@ -114,6 +124,162 @@ class ChipManager {
     this.initializeAssetService();
     this.activityStates = new Map(); // groupId -> {vocabulary: boolean, spelling: boolean, phonics: boolean}
     this.initializeActivityTracking();
+  }
+
+  // ============================
+  // DOM UTILITY FUNCTIONS
+  // ============================
+
+  /**
+   * Create a Material Symbols icon element
+   * @param {string} iconName - Material Symbols icon name
+   * @param {string} className - Additional CSS class name
+   * @param {string} title - Title/tooltip text
+   * @returns {HTMLElement} Icon element
+   */
+  createMaterialIcon(iconName, className = 'material-symbols-outlined', title = '') {
+    const icon = document.createElement('span');
+    icon.className = className;
+    icon.textContent = iconName;
+    if (title) {
+      icon.setAttribute('title', title);
+    }
+    return icon;
+  }
+
+  /**
+   * Create a div element with class and optional content
+   * @param {string} className - CSS class name
+   * @param {string} textContent - Optional text content
+   * @returns {HTMLElement} Div element
+   */
+  createDiv(className, textContent = '') {
+    const div = document.createElement('div');
+    div.className = className;
+    if (textContent) {
+      div.textContent = textContent;
+    }
+    return div;
+  }
+
+  /**
+   * Insert element before target or append to parent
+   * @param {HTMLElement} parent - Parent element
+   * @param {HTMLElement} newElement - Element to insert
+   * @param {HTMLElement} target - Target element to insert before (optional)
+   */
+  insertElement(parent, newElement, target = null) {
+    if (target) {
+      parent.insertBefore(newElement, target);
+    } else {
+      parent.appendChild(newElement);
+    }
+  }
+
+  /**
+   * Remove element if it exists
+   * @param {HTMLElement} element - Element to remove
+   */
+  removeElementSafely(element) {
+    if (element && element.parentNode) {
+      element.parentNode.removeChild(element);
+    }
+  }
+
+  // ============================
+  // WORD VALIDATION UTILITIES
+  // ============================
+
+  /**
+   * Check if a word string is valid (non-empty and contains letters)
+   * @param {string} word - Word to validate
+   * @returns {boolean} True if word is valid
+   */
+  isValidWordString(word) {
+    return word && typeof word === 'string' && word.trim().length > 0;
+  }
+
+  /**
+   * Normalize word for comparison (lowercase and trimmed)
+   * @param {string} word - Word to normalize
+   * @returns {string} Normalized word
+   */
+  normalizeWord(word) {
+    return word ? word.toLowerCase().trim() : '';
+  }
+
+  /**
+   * Calculate simple edit distance for typo detection
+   * @param {string} word1 - First word
+   * @param {string} word2 - Second word
+   * @returns {number} Edit distance
+   */
+  calculateEditDistance(word1, word2) {
+    const matrix = [];
+    const len1 = word1.length;
+    const len2 = word2.length;
+
+    // Initialize matrix
+    for (let i = 0; i <= len1; i++) {
+      matrix[i] = [i];
+    }
+    for (let j = 0; j <= len2; j++) {
+      matrix[0][j] = j;
+    }
+
+    // Calculate distances
+    for (let i = 1; i <= len1; i++) {
+      for (let j = 1; j <= len2; j++) {
+        if (word1.charAt(i - 1) === word2.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1, // substitution
+            matrix[i][j - 1] + 1,     // insertion
+            matrix[i - 1][j] + 1      // deletion
+          );
+        }
+      }
+    }
+
+    return matrix[len1][len2];
+  }
+
+  /**
+   * Create validation result object with consistent structure
+   * @param {boolean} isValid - Whether word is valid
+   * @param {string} word - The word being validated
+   * @param {Object} options - Additional validation options
+   * @returns {Object} Validation result object
+   */
+  createValidationResult(isValid, word, options = {}) {
+    const result = {
+      isValid,
+      word: this.normalizeWord(word),
+      suggestions: options.suggestions || []
+    };
+
+    if (options.error) {
+      result.error = options.error;
+    }
+
+    if (options.warning) {
+      result.warning = options.warning;
+    }
+
+    if (options.wordData) {
+      result.wordData = options.wordData;
+      result.hasAssets = {
+        image: options.wordData.has_image,
+        audio: options.wordData.has_audio
+      };
+      result.assetUrls = {
+        image: options.wordData.image_url,
+        audio: options.wordData.audio_url
+      };
+    }
+
+    return result;
   }
 
   /**
@@ -267,32 +433,21 @@ class ChipManager {
       if (validationResult.hasAssets) {
         const existingIndicators = chipElement.querySelector('.asset-indicators');
         if (!existingIndicators) {
-          const indicators = document.createElement('div');
-          indicators.className = 'asset-indicators';
+          const indicators = this.createDiv('asset-indicators');
           
           if (validationResult.hasAssets.image) {
-            const imageIcon = document.createElement('span');
-            imageIcon.className = 'material-symbols-outlined asset-icon';
-            imageIcon.textContent = 'image';
-            imageIcon.setAttribute('title', 'Image available');
+            const imageIcon = this.createMaterialIcon('image', 'material-symbols-outlined asset-icon', 'Image available');
             indicators.appendChild(imageIcon);
           }
           
           if (validationResult.hasAssets.audio) {
-            const audioIcon = document.createElement('span');
-            audioIcon.className = 'material-symbols-outlined asset-icon';
-            audioIcon.textContent = 'volume_up';
-            audioIcon.setAttribute('title', 'Audio available');
+            const audioIcon = this.createMaterialIcon('volume_up', 'material-symbols-outlined asset-icon', 'Audio available');
             indicators.appendChild(audioIcon);
           }
           
           // Insert indicators before delete button if it exists
           const deleteBtn = chipElement.querySelector('.delete-btn');
-          if (deleteBtn) {
-            chipElement.insertBefore(indicators, deleteBtn);
-          } else {
-            chipElement.appendChild(indicators);
-          }
+          this.insertElement(chipElement, indicators, deleteBtn);
         }
       }
     } else {
@@ -306,18 +461,11 @@ class ChipManager {
       // Add warning indicator
       const existingWarning = chipElement.querySelector('.validation-warning');
       if (!existingWarning) {
-        const warningIcon = document.createElement('span');
-        warningIcon.className = 'material-symbols-outlined validation-warning';
-        warningIcon.textContent = 'warning';
-        warningIcon.setAttribute('title', 'Word not found in database');
+        const warningIcon = this.createMaterialIcon('warning', 'material-symbols-outlined validation-warning', 'Word not found in database');
         
         // Insert warning before delete button if it exists
         const deleteBtn = chipElement.querySelector('.delete-btn');
-        if (deleteBtn) {
-          chipElement.insertBefore(warningIcon, deleteBtn);
-        } else {
-          chipElement.appendChild(warningIcon);
-        }
+        this.insertElement(chipElement, warningIcon, deleteBtn);
       }
     }
     
@@ -341,7 +489,7 @@ class ChipManager {
     const showPreview = () => {
       hoverTimeout = setTimeout(() => {
         this.showAssetPreview(chipElement, wordData);
-      }, 500); // Show after 500ms hover
+      }, UI_TIMEOUTS.HOVER_DELAY); // Show after hover delay
     };
     
     const hidePreview = () => {
@@ -543,28 +691,20 @@ class ChipManager {
   updateChipActivityDots(chipElement, activities) {
     // Remove existing dots container
     const existingDots = chipElement.querySelector('.activity-dots');
-    if (existingDots) {
-      existingDots.remove();
-    }
+    this.removeElementSafely(existingDots);
     
     // Add new dots if multiple activities
     if (activities.length > 1) {
-      const dotsContainer = document.createElement('div');
-      dotsContainer.className = 'activity-dots';
+      const dotsContainer = this.createDiv('activity-dots');
       
       activities.forEach(activity => {
-        const dot = document.createElement('div');
-        dot.className = `activity-dot ${activity === 'vocabulary' ? 'vocab' : activity}`;
+        const dot = this.createDiv(`activity-dot ${activity === 'vocabulary' ? 'vocab' : activity}`);
         dotsContainer.appendChild(dot);
       });
       
       // Insert before delete button if it exists, otherwise append
       const deleteBtn = chipElement.querySelector('.delete-btn');
-      if (deleteBtn) {
-        chipElement.insertBefore(dotsContainer, deleteBtn);
-      } else {
-        chipElement.appendChild(dotsContainer);
-      }
+      this.insertElement(chipElement, dotsContainer, deleteBtn);
     }
   }
 
@@ -588,60 +728,42 @@ class ChipManager {
    * @returns {Object} Validation result with word data or suggestions
    */
   validateWord(word) {
-    if (!word || typeof word !== 'string' || !word.trim()) {
-      return {
-        isValid: false,
-        error: 'Word is empty or invalid',
-        word: word,
-        suggestions: []
-      };
+    if (!this.isValidWordString(word)) {
+      return this.createValidationResult(false, word, {
+        error: 'Word is empty or invalid'
+      });
     }
+
+    const normalizedWord = this.normalizeWord(word);
 
     if (!this.assetServiceInitialized) {
       console.warn('ChipManager.validateWord: AssetService not initialized');
-      return {
-        isValid: true, // Allow words when service unavailable
-        warning: 'Word validation unavailable',
-        word: word.trim(),
-        wordData: null
-      };
+      return this.createValidationResult(true, normalizedWord, {
+        warning: 'Word validation unavailable'
+      });
     }
 
     try {
-      const wordData = assetService.getWordWithAssets(word.trim());
+      const wordData = assetService.getWordWithAssets(normalizedWord);
       
       if (wordData) {
-        return {
-          isValid: true,
-          word: word.trim(),
-          wordData: wordData,
-          hasAssets: {
-            image: wordData.has_image,
-            audio: wordData.has_audio
-          },
-          assetUrls: {
-            image: wordData.image_url,
-            audio: wordData.audio_url
-          }
-        };
+        return this.createValidationResult(true, normalizedWord, {
+          wordData: wordData
+        });
       } else {
         // Word not found - get suggestions for potential typos
-        const suggestions = this.getSuggestions(word.trim());
-        return {
-          isValid: false,
-          word: word.trim(),
-          error: `Word '${word.trim()}' not found in database`,
+        const suggestions = this.getSuggestions(normalizedWord);
+        return this.createValidationResult(false, normalizedWord, {
+          error: `Word '${normalizedWord}' not found in database`,
           suggestions: suggestions
-        };
+        });
       }
     } catch (error) {
       console.error('ChipManager.validateWord error:', error);
-      return {
-        isValid: true, // Allow word on error to avoid blocking user
+      return this.createValidationResult(true, normalizedWord, {
         warning: 'Word validation failed',
-        word: word.trim(),
         error: error.message
-      };
+      });
     }
   }
 
@@ -652,12 +774,12 @@ class ChipManager {
    * @returns {Array} Array of suggested words
    */
   getSuggestions(word, maxSuggestions = 5) {
-    if (!this.assetServiceInitialized || !word || typeof word !== 'string') {
+    if (!this.assetServiceInitialized || !this.isValidWordString(word)) {
       return [];
     }
 
     try {
-      const normalizedWord = word.toLowerCase().trim();
+      const normalizedWord = this.normalizeWord(word);
       const suggestions = [];
 
       // Use AssetService's search functionality for partial matches
@@ -696,43 +818,6 @@ class ChipManager {
     }
   }
 
-  /**
-   * Calculate simple edit distance for typo detection
-   * @param {string} word1 - First word
-   * @param {string} word2 - Second word
-   * @returns {number} Edit distance
-   * @private
-   */
-  calculateEditDistance(word1, word2) {
-    const matrix = [];
-    const len1 = word1.length;
-    const len2 = word2.length;
-
-    // Initialize matrix
-    for (let i = 0; i <= len1; i++) {
-      matrix[i] = [i];
-    }
-    for (let j = 0; j <= len2; j++) {
-      matrix[0][j] = j;
-    }
-
-    // Calculate distances
-    for (let i = 1; i <= len1; i++) {
-      for (let j = 1; j <= len2; j++) {
-        if (word1.charAt(i - 1) === word2.charAt(j - 1)) {
-          matrix[i][j] = matrix[i - 1][j - 1];
-        } else {
-          matrix[i][j] = Math.min(
-            matrix[i - 1][j - 1] + 1, // substitution
-            matrix[i][j - 1] + 1,     // insertion
-            matrix[i - 1][j] + 1      // deletion
-          );
-        }
-      }
-    }
-
-    return matrix[len1][len2];
-  }
 
   /**
    * Show asset preview tooltip for valid words
@@ -746,47 +831,34 @@ class ChipManager {
     this.hideAssetPreview(chipElement);
 
     // Create tooltip container
-    const tooltip = document.createElement('div');
-    tooltip.className = 'asset-preview-tooltip';
+    const tooltip = this.createDiv('asset-preview-tooltip');
     tooltip.setAttribute('role', 'tooltip');
     tooltip.setAttribute('aria-hidden', 'true');
     
     // Build tooltip content
-    const content = document.createElement('div');
-    content.className = 'tooltip-content';
+    const content = this.createDiv('tooltip-content');
     
     // Word title
-    const title = document.createElement('div');
-    title.className = 'tooltip-title';
-    title.textContent = wordData.word;
+    const title = this.createDiv('tooltip-title', wordData.word);
     content.appendChild(title);
     
     // Asset indicators
-    const indicators = document.createElement('div');
-    indicators.className = 'asset-indicators';
+    const indicators = this.createDiv('asset-indicators');
     
     if (wordData.has_image) {
-      const imageIcon = document.createElement('span');
-      imageIcon.className = 'material-symbols-outlined tooltip-icon';
-      imageIcon.textContent = 'image';
-      imageIcon.setAttribute('title', 'Image available');
+      const imageIcon = this.createMaterialIcon('image', 'material-symbols-outlined tooltip-icon', 'Image available');
       indicators.appendChild(imageIcon);
     }
     
     if (wordData.has_audio) {
-      const audioIcon = document.createElement('span');
-      audioIcon.className = 'material-symbols-outlined tooltip-icon';
-      audioIcon.textContent = 'volume_up';
-      audioIcon.setAttribute('title', 'Audio available');
+      const audioIcon = this.createMaterialIcon('volume_up', 'material-symbols-outlined tooltip-icon', 'Audio available');
       indicators.appendChild(audioIcon);
     }
     
     content.appendChild(indicators);
     
     // Category and frequency info
-    const meta = document.createElement('div');
-    meta.className = 'tooltip-meta';
-    meta.textContent = `${wordData.category} • Level ${wordData.frequency_score}`;
+    const meta = this.createDiv('tooltip-meta', `${wordData.category} • Level ${wordData.frequency_score}`);
     content.appendChild(meta);
     
     tooltip.appendChild(content);
@@ -816,10 +888,10 @@ class ChipManager {
     tooltip.style.top = top + 'px';
     tooltip.setAttribute('aria-hidden', 'false');
     
-    // Auto-hide after 3 seconds
+    // Auto-hide after timeout
     setTimeout(() => {
       this.hideAssetPreview(chipElement);
-    }, 3000);
+    }, UI_TIMEOUTS.TOOLTIP_AUTO_HIDE);
   }
 
   /**

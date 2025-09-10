@@ -2442,6 +2442,18 @@
 
     <!-- JavaScript Module -->
     <script type="module">
+        // ============================
+        // CONSTANTS
+        // ============================
+
+        // UI interaction timeout constants
+        const UI_TIMEOUTS = {
+            VALIDATION_TOOLTIP_DELAY: 100,    // Delay before hiding validation tooltip (ms)
+            PROGRESS_UPDATE_DELAY: 50,        // Progress update animation delay (ms) 
+            HOVER_DELAY: 500,                 // Asset preview hover delay (ms)
+            AUTO_SAVE_DELAY: 2000             // Auto-save delay after user input (ms)
+        };
+
         // Use consolidated navigation system - createHeader is now in NavigationUtils
         import { NavigationManager, NavigationUtils, initializeNavigation } from '../js/navigation.js';
         import { createCtaButton, createSecondaryButton } from '../components/buttons.js';
@@ -2862,7 +2874,7 @@
                         hideValidationTooltip(textarea);
                     } else if (e.key === 'Tab') {
                         // Allow tab to work normally but clear validation
-                        setTimeout(() => hideValidationTooltip(textarea), 100);
+                        setTimeout(() => hideValidationTooltip(textarea), UI_TIMEOUTS.VALIDATION_TOOLTIP_DELAY);
                     }
                 });
                 
@@ -3678,7 +3690,7 @@
                         previewTooltip.style.top = (rect.bottom - tooltipRect.height) + 'px';
                     }
 
-                }, 500); // Show after 500ms hover
+                }, UI_TIMEOUTS.HOVER_DELAY); // Show after hover delay
             };
 
             const hidePreview = () => {
@@ -3967,7 +3979,7 @@
                     
                     // Small delay to show progress (every 10 words or at end)
                     if ((i + 1) % 10 === 0 || i === words.length - 1) {
-                        await new Promise(resolve => setTimeout(resolve, 50));
+                        await new Promise(resolve => setTimeout(resolve, UI_TIMEOUTS.PROGRESS_UPDATE_DELAY));
                     }
                 }
                 
@@ -4466,7 +4478,7 @@ ${report.invalidWords.map(item => {
             clearTimeout(autoSaveTimeout);
             autoSaveTimeout = setTimeout(() => {
                 saveDraft();
-            }, 2000); // Auto-save after 2 seconds of inactivity
+            }, UI_TIMEOUTS.AUTO_SAVE_DELAY); // Auto-save after inactivity
         }
 
         function saveDraft() {
@@ -5368,7 +5380,7 @@ ${report.invalidWords.map(item => {
                 setTimeout(() => {
                     copyBtn.classList.remove('success');
                     copyBtnText.textContent = 'Copy';
-                }, 2000);
+                }, UI_TIMEOUTS.AUTO_SAVE_DELAY);
                 
             } catch (error) {
                 console.error('Failed to copy URL:', error);

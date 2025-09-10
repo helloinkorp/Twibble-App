@@ -803,6 +803,35 @@
         // Import AssetService for real Supabase asset integration
         import assetService from '../js/services/AssetService.js';
 
+        // ============================
+        // CONSTANTS
+        // ============================
+
+        // Performance and timing constants
+        const PERFORMANCE_CONFIG = {
+            TARGET_LOAD_TIME: 1000,        // Target load time for mobile (ms)
+            CONNECTION_TIMEOUT: 5000,       // Connection test timeout (ms)
+            NETWORK_CHUNK_DELAY: 100,       // Delay between network request chunks (ms)
+            LOADING_UPDATE_DELAY: 100       // Loading progress update delay (ms)
+        };
+
+        // Cache configuration constants
+        const CACHE_CONFIG = {
+            MAX_AGE: 10 * 60 * 1000        // Maximum cache age in milliseconds (10 minutes)
+        };
+
+        // Priority-based timeout constants
+        const PRIORITY_TIMEOUTS = {
+            HIGH: 2000,                     // High priority timeout (ms)
+            MEDIUM: 5000,                   // Medium priority timeout (ms)
+            LOW: 10000                      // Low priority timeout (ms)
+        };
+
+        // Animation and UI timing constants
+        const ANIMATION_TIMEOUTS = {
+            LETTER_REVEAL_DELAY: 500        // Delay between letter reveals in spelling activity (ms)
+        };
+
         // State management
         let currentState = {
             lessonId: 'test-lesson',
@@ -919,7 +948,7 @@
             
             // Performance configuration
             config: {
-                targetLoadTime: 1000, // <1s target for mobile
+                targetLoadTime: PERFORMANCE_CONFIG.TARGET_LOAD_TIME, // Target load time for mobile
                 memoryLimit: 50 * 1024 * 1024, // 50MB limit
                 concurrentLoads: 3, // Max concurrent asset loads
                 preloadNext: 2, // Preload next 2 activities
@@ -1049,7 +1078,7 @@
                     await new Promise((resolve, reject) => {
                         testImage.onload = resolve;
                         testImage.onerror = reject;
-                        setTimeout(reject, 5000); // 5s timeout
+                        setTimeout(reject, PERFORMANCE_CONFIG.CONNECTION_TIMEOUT); // Connection timeout
                     });
                     
                     const loadTime = performance.now() - testStart;
@@ -1057,7 +1086,7 @@
                     if (loadTime < 200) {
                         this.connection.speed = 'fast';
                         this.config.concurrentLoads = 4;
-                    } else if (loadTime < 1000) {
+                    } else if (loadTime < PERFORMANCE_CONFIG.TARGET_LOAD_TIME) {
                         this.connection.speed = 'medium';
                         this.config.concurrentLoads = 2;
                     } else {
@@ -1304,9 +1333,9 @@
              */
             getTimeoutForPriority(priority) {
                 const baseTimeouts = {
-                    high: 2000,
-                    medium: 5000,
-                    low: 10000
+                    high: PRIORITY_TIMEOUTS.HIGH,
+                    medium: PRIORITY_TIMEOUTS.MEDIUM,
+                    low: PRIORITY_TIMEOUTS.LOW
                 };
                 
                 const speedMultipliers = {
@@ -1333,7 +1362,7 @@
                     
                     // Small delay between chunks to avoid overwhelming the network
                     if (this.connection.speed === 'slow') {
-                        await new Promise(resolve => setTimeout(resolve, 100));
+                        await new Promise(resolve => setTimeout(resolve, PERFORMANCE_CONFIG.NETWORK_CHUNK_DELAY));
                     }
                 }
             },
@@ -1381,7 +1410,7 @@
                 
                 // Clean up old cached assets (keep only recent high-priority ones)
                 const now = Date.now();
-                const maxAge = 10 * 60 * 1000; // 10 minutes
+                const maxAge = CACHE_CONFIG.MAX_AGE; // Maximum cache age
                 
                 for (const [key, asset] of this.assetQueue.cached.entries()) {
                     if (now - asset.timestamp > maxAge && asset.priority !== 'high') {
@@ -1525,7 +1554,7 @@
                     loadingTime.style.color = 'var(--color-success)';
                 }
                 
-                setTimeout(() => this.updateLoadingTime(), 100);
+                setTimeout(() => this.updateLoadingTime(), PERFORMANCE_CONFIG.LOADING_UPDATE_DELAY);
             },
             
             /**
@@ -3118,7 +3147,7 @@
                         
                         
                         revealIndex++;
-                        setTimeout(revealNextLetter, 500); // 0.5s delay between letters
+                        setTimeout(revealNextLetter, ANIMATION_TIMEOUTS.LETTER_REVEAL_DELAY); // Delay between letter reveals
                     } else {
                         // All letters revealed - move to Step 3: Auto-play TTS
                         setTimeout(() => {

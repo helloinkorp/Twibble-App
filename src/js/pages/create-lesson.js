@@ -7,6 +7,50 @@
         // Initialize ChipManager for lesson creation
         const chipManager = new ChipManager();
         
+        // ============================
+        // DOM UTILITY FUNCTIONS
+        // ============================
+        
+        /**
+         * Create a Material Symbols icon element
+         * @param {string} iconName - Material Symbols icon name
+         * @param {string} className - CSS class name (default: 'material-symbols-outlined')
+         * @param {Object} attributes - Additional attributes to set
+         * @returns {HTMLElement} Icon element
+         */
+        function createMaterialIcon(iconName, className = 'material-symbols-outlined', attributes = {}) {
+            const icon = document.createElement('span');
+            icon.className = className;
+            icon.textContent = iconName;
+            
+            Object.entries(attributes).forEach(([key, value]) => {
+                icon.setAttribute(key, value);
+            });
+            
+            return icon;
+        }
+        
+        /**
+         * Create a div element with class name and optional content
+         * @param {string} className - CSS class name
+         * @param {string} textContent - Optional text content
+         * @param {Object} attributes - Additional attributes to set
+         * @returns {HTMLElement} Div element
+         */
+        function createDiv(className, textContent = '', attributes = {}) {
+            const div = document.createElement('div');
+            div.className = className;
+            if (textContent) {
+                div.textContent = textContent;
+            }
+            
+            Object.entries(attributes).forEach(([key, value]) => {
+                div.setAttribute(key, value);
+            });
+            
+            return div;
+        }
+        
         // Role validation - must be teacher
         function validateRole() {
             const currentRole = localStorage.getItem('currentRole');
@@ -245,8 +289,7 @@
         // Show validation warning when trying to disable all toggles
         function showToggleValidationWarning() {
             // Create a temporary warning message
-            const warning = document.createElement('div');
-            warning.className = 'validation-warning';
+            const warning = createDiv('validation-warning');
             warning.style.cssText = `
                 position: fixed;
                 top: 20px;
@@ -481,11 +524,10 @@
 
         // Create temporary word chip (yellow/cream background)
         function createTempWordChip(word, groupType) {
-            const chip = document.createElement('div');
-            chip.className = 'word-chip temp-chip'; // Use design system class + temp identifier
-            chip.textContent = word;
-            chip.setAttribute('data-word', word);
-            chip.setAttribute('data-group', groupType);
+            const chip = createDiv('word-chip temp-chip', word, {
+                'data-word': word,
+                'data-group': groupType
+            });
             
             // Add activity color class based on group type
             if (groupType === 'vocabulary') {
@@ -497,11 +539,10 @@
             }
             
             // Add delete button
-            const deleteBtn = document.createElement('span');
-            deleteBtn.className = 'delete-btn material-symbols-outlined';
-            deleteBtn.textContent = 'close';
+            const deleteBtn = createMaterialIcon('close', 'delete-btn material-symbols-outlined', {
+                'aria-label': `Remove ${word}`
+            });
             deleteBtn.style.fontSize = '10px';
-            deleteBtn.setAttribute('aria-label', `Remove ${word}`);
             deleteBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 removeTempWord(word, groupType);
@@ -581,11 +622,11 @@
         
         // Create temporary file upload chip (similar styling to manual entry temp chips)
         function createFileUploadTempChip(word, groupType) {
-            const chip = document.createElement('div');
-            chip.className = 'word-chip temp-chip'; // Use design system class + temp identifier
-            chip.textContent = word;
-            chip.setAttribute('data-word', word);
-            chip.setAttribute('data-group', groupType);
+            const chip = createDiv('word-chip temp-chip', word, {
+                'data-word': word,
+                'data-group': groupType,
+                'draggable': 'true'
+            });
             
             // Add activity color class based on group type
             if (groupType === 'file-vocabulary') {
@@ -597,7 +638,6 @@
             }
             
             // Make chip draggable for moving between file upload grids
-            chip.draggable = true;
             chip.addEventListener('dragstart', (e) => {
                 e.dataTransfer.setData('text/plain', word);
                 e.dataTransfer.setData('source-group', groupType);
@@ -605,11 +645,10 @@
             });
             
             // Add delete button
-            const deleteBtn = document.createElement('span');
-            deleteBtn.className = 'delete-btn material-symbols-outlined';
-            deleteBtn.textContent = 'close';
+            const deleteBtn = createMaterialIcon('close', 'delete-btn material-symbols-outlined', {
+                'aria-label': `Remove ${word}`
+            });
             deleteBtn.style.fontSize = '10px';
-            deleteBtn.setAttribute('aria-label', `Remove ${word}`);
             deleteBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 removeFileUploadTempWord(word, groupType);
@@ -852,12 +891,12 @@
             
             // Show empty state if no chips
             if (totalChips === 0) {
-                const emptyState = document.createElement('div');
-                emptyState.className = 'empty-state';
-                emptyState.innerHTML = `
-                    <span class="material-symbols-outlined empty-icon">auto_stories</span>
-                    <p class="empty-text">No words added yet. Use the sections above to add words to your lesson.</p>
-                `;
+                const emptyState = createDiv('empty-state');
+                const emptyIcon = createMaterialIcon('auto_stories', 'material-symbols-outlined empty-icon');
+                const emptyText = createDiv('empty-text', 'No words added yet. Use the sections above to add words to your lesson.');
+                
+                emptyState.appendChild(emptyIcon);
+                emptyState.appendChild(emptyText);
                 container.appendChild(emptyState);
             }
         }
@@ -996,12 +1035,12 @@
                 // Show empty state if no words left
                 const container = document.getElementById('wordChipsContainer');
                 if (container.children.length === 0) {
-                    const emptyState = document.createElement('div');
-                    emptyState.className = 'empty-state';
-                    emptyState.innerHTML = `
-                        <span class="material-symbols-outlined empty-icon">auto_stories</span>
-                        <p class="empty-text">No words added yet. Use the sections above to add words to your lesson.</p>
-                    `;
+                    const emptyState = createDiv('empty-state');
+                    const emptyIcon = createMaterialIcon('auto_stories', 'material-symbols-outlined empty-icon');
+                    const emptyText = createDiv('empty-text', 'No words added yet. Use the sections above to add words to your lesson.');
+                    
+                    emptyState.appendChild(emptyIcon);
+                    emptyState.appendChild(emptyText);
                     container.appendChild(emptyState);
                 }
             }

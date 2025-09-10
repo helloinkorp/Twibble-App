@@ -373,7 +373,7 @@ class AssetService {
             has_audio: wordData.has_audio,
             // Add computed properties
             phonics_chunks: phonicsChunks,
-            asset_fallbacks: this._generateFallbackUrls(word, wordData.category),
+            asset_fallbacks: this.generateFallbackUrls(word, wordData.category),
             // Add async fallback methods for guaranteed asset retrieval
             getImageWithFallback: () => this.getAssetWithFallbackCached(word, 'image'),
             getAudioWithFallback: () => this.getAssetWithFallbackCached(word, 'audio'),
@@ -591,6 +591,68 @@ class AssetService {
         throw lastError;
     }
 
+    // ============================
+    // ASSET URL UTILITY FUNCTIONS
+    // ============================
+
+    /**
+     * Build optimized search query for image APIs
+     * @param {string} word - Word to search for
+     * @param {string} category - Word category for context
+     * @returns {string} Optimized search query
+     */
+    buildImageSearchQuery(word, category) {
+        const categoryContexts = {
+            concrete_nouns: '',           // Use word as-is for concrete nouns
+            abstract_terms: 'concept',    // Add context for abstract terms
+            action_verbs: 'person',       // Show person doing the action
+            adjectives: 'example'         // Show example of the adjective
+        };
+        
+        const context = categoryContexts[category] || '';
+        return context ? `${word} ${context}` : word;
+    }
+
+    /**
+     * Build appropriate text for TTS APIs
+     * @param {string} word - Word to generate audio for
+     * @param {string} category - Word category
+     * @returns {string} Text for TTS generation
+     */
+    buildAudioText(word, category) {
+        // Simple pronunciation with slight pause for clarity
+        return `${word.toLowerCase()}.`;
+    }
+
+    /**
+     * Get placeholder asset URL
+     * @param {string} assetType - 'image' or 'audio'
+     * @returns {string} Placeholder asset URL
+     */
+    getPlaceholderAsset(assetType) {
+        const placeholders = {
+            image: '/src/assets/placeholders/word-placeholder.webp',
+            audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
+        };
+        
+        return placeholders[assetType] || placeholders.image;
+    }
+
+    /**
+     * Generate fallback URLs for assets
+     * @param {string} word - Word for fallback
+     * @param {string} category - Word category
+     * @returns {Object} Fallback URLs
+     */
+    generateFallbackUrls(word, category) {
+        return {
+            image_fallback: `/src/assets/fallbacks/${category}/${word}.webp`,
+            audio_fallback: `/src/assets/fallbacks/${category}/${word}.mp3`,
+            placeholder_image: '/src/assets/placeholders/word-placeholder.webp',
+            placeholder_audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
+        };
+    }
+
     /**
      * Get fallback image from Pixabay API
      * @param {string} word - Word to get image for
@@ -608,7 +670,7 @@ class AssetService {
         try {
             this.fallbackStats.pixabay_requests++;
             
-            const searchQuery = this._buildImageSearchQuery(word, category);
+            const searchQuery = this.buildImageSearchQuery(word, category);
             const apiCall = async () => {
                 const params = new URLSearchParams({
                     key: this.fallbackConfig.pixabay.apiKey,
@@ -665,7 +727,7 @@ class AssetService {
         try {
             this.fallbackStats.elevenlabs_requests++;
             
-            const text = this._buildAudioText(word, category);
+            const text = this.buildAudioText(word, category);
             const apiCall = async () => {
                 const response = await fetch(
                     `${this.fallbackConfig.elevenlabs.baseUrl}/text-to-speech/${this.fallbackConfig.elevenlabs.voiceId}`,
@@ -708,36 +770,6 @@ class AssetService {
         }
     }
 
-    /**
-     * Build optimized search query for image APIs
-     * @param {string} word - Word to search for
-     * @param {string} category - Word category for context
-     * @returns {string} Optimized search query
-     * @private
-     */
-    _buildImageSearchQuery(word, category) {
-        const categoryContexts = {
-            concrete_nouns: '',           // Use word as-is for concrete nouns
-            abstract_terms: 'concept',    // Add context for abstract terms
-            action_verbs: 'person',       // Show person doing the action
-            adjectives: 'example'         // Show example of the adjective
-        };
-        
-        const context = categoryContexts[category] || '';
-        return context ? `${word} ${context}` : word;
-    }
-
-    /**
-     * Build appropriate text for TTS APIs
-     * @param {string} word - Word to generate audio for
-     * @param {string} category - Word category
-     * @returns {string} Text for TTS generation
-     * @private
-     */
-    _buildAudioText(word, category) {
-        // Simple pronunciation with slight pause for clarity
-        return `${word.toLowerCase()}.`;
-    }
 
     /**
      * Get comprehensive asset with fallback system (cache-enabled version)
@@ -776,7 +808,7 @@ class AssetService {
         const wordData = this.getWordWithAssets(word);
         if (!wordData) {
             this.fallbackStats.placeholder_fallbacks++;
-            return this._getPlaceholderAsset(assetType);
+            return this.getPlaceholderAsset(assetType);
         }
         
         const primaryUrl = assetType === 'image' ? wordData.image_url : wordData.audio_url;
@@ -813,39 +845,9 @@ class AssetService {
         // Final fallback to placeholder
         console.warn(`All ${assetType} fallbacks failed for '${word}', using placeholder`);
         this.fallbackStats.placeholder_fallbacks++;
-        return this._getPlaceholderAsset(assetType);
+        return this.getPlaceholderAsset(assetType);
     }
 
-    /**
-     * Get placeholder asset URL
-     * @param {string} assetType - 'image' or 'audio'
-     * @returns {string} Placeholder asset URL
-     * @private
-     */
-    _getPlaceholderAsset(assetType) {
-        const placeholders = {
-            image: '/src/assets/placeholders/word-placeholder.webp',
-            audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
-        };
-        
-        return placeholders[assetType] || placeholders.image;
-    }
-
-    /**
-     * Generate fallback URLs for assets
-     * @param {string} word - Word for fallback
-     * @param {string} category - Word category
-     * @returns {Object} Fallback URLs
-     * @private
-     */
-    _generateFallbackUrls(word, category) {
-        return {
-            image_fallback: `/src/assets/fallbacks/${category}/${word}.webp`,
-            audio_fallback: `/src/assets/fallbacks/${category}/${word}.mp3`,
-            placeholder_image: '/src/assets/placeholders/word-placeholder.webp',
-            placeholder_audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
-        };
-    }
 
     /**
      * Get words by category
