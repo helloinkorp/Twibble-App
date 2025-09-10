@@ -910,6 +910,125 @@ select {
   color: var(--color-error);
 }
 
+/* Word Validation Styles - AssetService Integration */
+.word-chip.word-valid {
+  border-color: var(--color-success);
+  position: relative;
+}
+
+.word-chip.word-valid::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  background: var(--color-success);
+  border: 1px solid var(--color-white);
+  border-radius: 50%;
+  opacity: 0.8;
+}
+
+.word-chip.word-invalid {
+  border-color: var(--color-error);
+  background: var(--color-error-light);
+  animation: shake 0.5s ease-in-out;
+}
+
+.word-chip.word-warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-light);
+}
+
+/* Shake animation for invalid words */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+
+/* Asset indicators on chips */
+.word-chip .asset-indicators {
+  display: flex;
+  gap: 1px;
+  margin-left: 2px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.word-chip:hover .asset-indicators {
+  opacity: 1;
+}
+
+.word-chip .asset-icon {
+  font-size: 8px;
+  color: var(--color-gray-500);
+}
+
+/* Validation warning icon */
+.word-chip .validation-warning {
+  font-size: 8px;
+  color: var(--color-error);
+  margin-left: 2px;
+  opacity: 0.8;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+/* Asset Preview Tooltip */
+.asset-preview-tooltip {
+  position: fixed;
+  z-index: 1000;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: var(--shadow-sm);
+  font-size: 11px;
+  max-width: 200px;
+  pointer-events: none;
+  opacity: 0;
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.asset-preview-tooltip .tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.asset-preview-tooltip .tooltip-title {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-black);
+  font-size: 12px;
+}
+
+.asset-preview-tooltip .asset-indicators {
+  display: flex;
+  gap: 4px;
+  opacity: 1;
+}
+
+.asset-preview-tooltip .tooltip-icon {
+  font-size: 12px;
+  color: var(--color-gray-600);
+}
+
+.asset-preview-tooltip .tooltip-meta {
+  font-size: 10px;
+  color: var(--color-gray-500);
+  text-transform: capitalize;
+}
+
 /* Chip Containers */
 .chip-container {
   display: flex;

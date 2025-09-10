@@ -8,6 +8,9 @@
 // Import unified createWordChip implementation
 import { createWordChip, updateChipAppearance } from '../utils/word-chip.js';
 
+// Import AssetService for word validation
+import assetService from '../js/services/AssetService.js';
+
 /**
  * Creates a chip container (drop zone) for an activity group
  * @param {Object} config - Container configuration
@@ -98,14 +101,37 @@ function handleDrop(e, targetActivity, onDropCallback) {
 
 /**
  * Chip Management System - Handles chip state and operations
+ * Enhanced with AssetService integration for word validation and asset preview
  */
 class ChipManager {
   constructor() {
     this.chips = new Map(); // chipId -> {word, activities, element}
     this.containers = new Map(); // activity -> container element
     this.changeHandlers = [];
+    this.assetServiceInitialized = false;
+    
+    // Initialize AssetService if not already done
+    this.initializeAssetService();
     this.activityStates = new Map(); // groupId -> {vocabulary: boolean, spelling: boolean, phonics: boolean}
     this.initializeActivityTracking();
+  }
+
+  /**
+   * Initialize AssetService for word validation
+   */
+  async initializeAssetService() {
+    if (!assetService.isInitialized) {
+      try {
+        await assetService.initialize();
+        this.assetServiceInitialized = true;
+        console.log('ChipManager: AssetService initialized successfully');
+      } catch (error) {
+        console.warn('ChipManager: AssetService initialization failed:', error);
+        this.assetServiceInitialized = false;
+      }
+    } else {
+      this.assetServiceInitialized = true;
+    }
   }
 
   /**
@@ -138,9 +164,14 @@ class ChipManager {
   }
 
   /**
-   * Add a new chip to the system
+   * Add a new chip to the system with AssetService validation
+   * @param {string} word - Word to add
+   * @param {Array} activities - Activities for the word
+   * @param {string} containerId - Container to add the chip to
+   * @param {boolean} skipValidation - Skip validation (for batch imports)
+   * @returns {string|null} Chip ID or null if failed
    */
-  addChip(word, activities = ['vocabulary'], containerId = 'vocabulary') {
+  addChip(word, activities = ['vocabulary'], containerId = 'vocabulary', skipValidation = false) {
     // CRITICAL FIX: Validate inputs and ensure activities is never empty
     if (!word || typeof word !== 'string' || word.trim().length === 0) {
       console.error('ChipManager.addChip: Invalid word provided:', word);
@@ -160,6 +191,12 @@ class ChipManager {
       return null;
     }
 
+    // Validate word against AssetService (unless skipped for batch imports)
+    let validationResult = null;
+    if (!skipValidation) {
+      validationResult = this.validateWord(word);
+    }
+
     const chipConfig = {
       word: word.trim(),
       activities,
@@ -170,22 +207,198 @@ class ChipManager {
     const chipElement = createWordChip(chipConfig);
     const chipId = chipElement.getAttribute('data-chip-id');
     
-    // Store chip data
+    // Apply validation styling and features
+    if (validationResult) {
+      this.applyValidationStyling(chipElement, validationResult);
+      
+      // Add asset preview on hover for valid words
+      if (validationResult.isValid && validationResult.wordData) {
+        this.addAssetPreviewHover(chipElement, validationResult.wordData);
+      }
+    }
+    
+    // Store chip data with validation info
     this.chips.set(chipId, {
       word: word.trim(),
       activities: [...activities],
       element: chipElement,
-      containerId
+      containerId,
+      validation: validationResult
     });
 
     // Add to container
     container.appendChild(chipElement);
     container.classList.remove('empty');
     
-    console.log(`ChipManager.addChip: Successfully added "${word.trim()}" to ${containerId} with activities:`, activities);
+    // Log result with validation status
+    if (validationResult) {
+      const status = validationResult.isValid ? 'valid' : 'invalid';
+      console.log(`ChipManager.addChip: Added "${word.trim()}" (${status}) to ${containerId} with activities:`, activities);
+      
+      // Show suggestions for invalid words
+      if (!validationResult.isValid && validationResult.suggestions.length > 0) {
+        console.info(`Suggestions for "${word.trim()}": ${validationResult.suggestions.join(', ')}`);
+      }
+    } else {
+      console.log(`ChipManager.addChip: Added "${word.trim()}" to ${containerId} with activities (validation skipped):`, activities);
+    }
 
     this.triggerChange();
     return chipId;
+  }
+
+  /**
+   * Apply validation styling to chip element based on validation result
+   * @param {HTMLElement} chipElement - Chip element to style
+   * @param {Object} validationResult - Validation result from validateWord
+   * @private
+   */
+  applyValidationStyling(chipElement, validationResult) {
+    if (!chipElement || !validationResult) return;
+
+    // Remove existing validation classes
+    chipElement.classList.remove('word-valid', 'word-invalid', 'word-warning');
+    
+    if (validationResult.isValid) {
+      chipElement.classList.add('word-valid');
+      chipElement.setAttribute('title', `Valid word: ${validationResult.word}`);
+      
+      // Add asset indicators if available
+      if (validationResult.hasAssets) {
+        const existingIndicators = chipElement.querySelector('.asset-indicators');
+        if (!existingIndicators) {
+          const indicators = document.createElement('div');
+          indicators.className = 'asset-indicators';
+          
+          if (validationResult.hasAssets.image) {
+            const imageIcon = document.createElement('span');
+            imageIcon.className = 'material-symbols-outlined asset-icon';
+            imageIcon.textContent = 'image';
+            imageIcon.setAttribute('title', 'Image available');
+            indicators.appendChild(imageIcon);
+          }
+          
+          if (validationResult.hasAssets.audio) {
+            const audioIcon = document.createElement('span');
+            audioIcon.className = 'material-symbols-outlined asset-icon';
+            audioIcon.textContent = 'volume_up';
+            audioIcon.setAttribute('title', 'Audio available');
+            indicators.appendChild(audioIcon);
+          }
+          
+          // Insert indicators before delete button if it exists
+          const deleteBtn = chipElement.querySelector('.delete-btn');
+          if (deleteBtn) {
+            chipElement.insertBefore(indicators, deleteBtn);
+          } else {
+            chipElement.appendChild(indicators);
+          }
+        }
+      }
+    } else {
+      chipElement.classList.add('word-invalid');
+      let title = `Invalid word: ${validationResult.word}`;
+      if (validationResult.suggestions && validationResult.suggestions.length > 0) {
+        title += `\nSuggestions: ${validationResult.suggestions.join(', ')}`;
+      }
+      chipElement.setAttribute('title', title);
+      
+      // Add warning indicator
+      const existingWarning = chipElement.querySelector('.validation-warning');
+      if (!existingWarning) {
+        const warningIcon = document.createElement('span');
+        warningIcon.className = 'material-symbols-outlined validation-warning';
+        warningIcon.textContent = 'warning';
+        warningIcon.setAttribute('title', 'Word not found in database');
+        
+        // Insert warning before delete button if it exists
+        const deleteBtn = chipElement.querySelector('.delete-btn');
+        if (deleteBtn) {
+          chipElement.insertBefore(warningIcon, deleteBtn);
+        } else {
+          chipElement.appendChild(warningIcon);
+        }
+      }
+    }
+    
+    // Handle warnings (validation failed but word allowed)
+    if (validationResult.warning) {
+      chipElement.classList.add('word-warning');
+    }
+  }
+
+  /**
+   * Add asset preview hover functionality to chip
+   * @param {HTMLElement} chipElement - Chip element
+   * @param {Object} wordData - Word data with assets
+   * @private
+   */
+  addAssetPreviewHover(chipElement, wordData) {
+    if (!chipElement || !wordData) return;
+
+    let hoverTimeout = null;
+    
+    const showPreview = () => {
+      hoverTimeout = setTimeout(() => {
+        this.showAssetPreview(chipElement, wordData);
+      }, 500); // Show after 500ms hover
+    };
+    
+    const hidePreview = () => {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout);
+        hoverTimeout = null;
+      }
+      this.hideAssetPreview(chipElement);
+    };
+    
+    chipElement.addEventListener('mouseenter', showPreview);
+    chipElement.addEventListener('mouseleave', hidePreview);
+    chipElement.addEventListener('focus', showPreview);
+    chipElement.addEventListener('blur', hidePreview);
+  }
+
+  /**
+   * Get validation status for a chip
+   * @param {string} chipId - Chip ID to check
+   * @returns {Object|null} Validation result or null
+   */
+  getChipValidation(chipId) {
+    const chipData = this.chips.get(chipId);
+    return chipData ? chipData.validation : null;
+  }
+
+  /**
+   * Revalidate all chips (useful after AssetService updates)
+   */
+  revalidateAllChips() {
+    if (!this.assetServiceInitialized) {
+      console.warn('ChipManager.revalidateAllChips: AssetService not initialized');
+      return;
+    }
+
+    console.log('ChipManager: Revalidating all chips...');
+    let validCount = 0;
+    let invalidCount = 0;
+    
+    for (const [chipId, chipData] of this.chips) {
+      const validationResult = this.validateWord(chipData.word);
+      chipData.validation = validationResult;
+      
+      // Update chip styling
+      this.applyValidationStyling(chipData.element, validationResult);
+      
+      // Add/update asset preview for valid words
+      if (validationResult.isValid && validationResult.wordData) {
+        this.addAssetPreviewHover(chipData.element, validationResult.wordData);
+        validCount++;
+      } else {
+        invalidCount++;
+      }
+    }
+    
+    console.log(`ChipManager: Revalidation complete - ${validCount} valid, ${invalidCount} invalid words`);
+    this.triggerChange();
   }
 
   /**
@@ -367,6 +580,260 @@ class ChipManager {
    */
   getActivityStates() {
     return new Map(this.activityStates);
+  }
+
+  /**
+   * Validate word against AssetService database
+   * @param {string} word - Word to validate
+   * @returns {Object} Validation result with word data or suggestions
+   */
+  validateWord(word) {
+    if (!word || typeof word !== 'string' || !word.trim()) {
+      return {
+        isValid: false,
+        error: 'Word is empty or invalid',
+        word: word,
+        suggestions: []
+      };
+    }
+
+    if (!this.assetServiceInitialized) {
+      console.warn('ChipManager.validateWord: AssetService not initialized');
+      return {
+        isValid: true, // Allow words when service unavailable
+        warning: 'Word validation unavailable',
+        word: word.trim(),
+        wordData: null
+      };
+    }
+
+    try {
+      const wordData = assetService.getWordWithAssets(word.trim());
+      
+      if (wordData) {
+        return {
+          isValid: true,
+          word: word.trim(),
+          wordData: wordData,
+          hasAssets: {
+            image: wordData.has_image,
+            audio: wordData.has_audio
+          },
+          assetUrls: {
+            image: wordData.image_url,
+            audio: wordData.audio_url
+          }
+        };
+      } else {
+        // Word not found - get suggestions for potential typos
+        const suggestions = this.getSuggestions(word.trim());
+        return {
+          isValid: false,
+          word: word.trim(),
+          error: `Word '${word.trim()}' not found in database`,
+          suggestions: suggestions
+        };
+      }
+    } catch (error) {
+      console.error('ChipManager.validateWord error:', error);
+      return {
+        isValid: true, // Allow word on error to avoid blocking user
+        warning: 'Word validation failed',
+        word: word.trim(),
+        error: error.message
+      };
+    }
+  }
+
+  /**
+   * Get word suggestions for typo detection and autocomplete
+   * @param {string} word - Input word to find suggestions for
+   * @param {number} maxSuggestions - Maximum number of suggestions to return
+   * @returns {Array} Array of suggested words
+   */
+  getSuggestions(word, maxSuggestions = 5) {
+    if (!this.assetServiceInitialized || !word || typeof word !== 'string') {
+      return [];
+    }
+
+    try {
+      const normalizedWord = word.toLowerCase().trim();
+      const suggestions = [];
+
+      // Use AssetService's search functionality for partial matches
+      const searchResults = assetService.searchWords(normalizedWord, maxSuggestions * 2);
+      
+      // Filter and rank suggestions by similarity
+      for (const result of searchResults) {
+        const resultWord = result.word.toLowerCase();
+        
+        // Exact match (shouldn't happen as validation would have passed)
+        if (resultWord === normalizedWord) continue;
+        
+        // Starts with the input (high priority)
+        if (resultWord.startsWith(normalizedWord)) {
+          suggestions.push({ word: result.word, score: 3, reason: 'starts_with' });
+        }
+        // Contains the input (medium priority)
+        else if (resultWord.includes(normalizedWord)) {
+          suggestions.push({ word: result.word, score: 2, reason: 'contains' });
+        }
+        // Edit distance similarity (lower priority)
+        else if (this.calculateEditDistance(normalizedWord, resultWord) <= 2) {
+          suggestions.push({ word: result.word, score: 1, reason: 'similar' });
+        }
+      }
+
+      // Sort by score (descending) and return top suggestions
+      return suggestions
+        .sort((a, b) => b.score - a.score)
+        .slice(0, maxSuggestions)
+        .map(suggestion => suggestion.word);
+        
+    } catch (error) {
+      console.error('ChipManager.getSuggestions error:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Calculate simple edit distance for typo detection
+   * @param {string} word1 - First word
+   * @param {string} word2 - Second word
+   * @returns {number} Edit distance
+   * @private
+   */
+  calculateEditDistance(word1, word2) {
+    const matrix = [];
+    const len1 = word1.length;
+    const len2 = word2.length;
+
+    // Initialize matrix
+    for (let i = 0; i <= len1; i++) {
+      matrix[i] = [i];
+    }
+    for (let j = 0; j <= len2; j++) {
+      matrix[0][j] = j;
+    }
+
+    // Calculate distances
+    for (let i = 1; i <= len1; i++) {
+      for (let j = 1; j <= len2; j++) {
+        if (word1.charAt(i - 1) === word2.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1, // substitution
+            matrix[i][j - 1] + 1,     // insertion
+            matrix[i - 1][j] + 1      // deletion
+          );
+        }
+      }
+    }
+
+    return matrix[len1][len2];
+  }
+
+  /**
+   * Show asset preview tooltip for valid words
+   * @param {HTMLElement} chipElement - Chip element to show preview for
+   * @param {Object} wordData - Word data from AssetService
+   */
+  showAssetPreview(chipElement, wordData) {
+    if (!chipElement || !wordData) return;
+
+    // Remove existing tooltip
+    this.hideAssetPreview(chipElement);
+
+    // Create tooltip container
+    const tooltip = document.createElement('div');
+    tooltip.className = 'asset-preview-tooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.setAttribute('aria-hidden', 'true');
+    
+    // Build tooltip content
+    const content = document.createElement('div');
+    content.className = 'tooltip-content';
+    
+    // Word title
+    const title = document.createElement('div');
+    title.className = 'tooltip-title';
+    title.textContent = wordData.word;
+    content.appendChild(title);
+    
+    // Asset indicators
+    const indicators = document.createElement('div');
+    indicators.className = 'asset-indicators';
+    
+    if (wordData.has_image) {
+      const imageIcon = document.createElement('span');
+      imageIcon.className = 'material-symbols-outlined tooltip-icon';
+      imageIcon.textContent = 'image';
+      imageIcon.setAttribute('title', 'Image available');
+      indicators.appendChild(imageIcon);
+    }
+    
+    if (wordData.has_audio) {
+      const audioIcon = document.createElement('span');
+      audioIcon.className = 'material-symbols-outlined tooltip-icon';
+      audioIcon.textContent = 'volume_up';
+      audioIcon.setAttribute('title', 'Audio available');
+      indicators.appendChild(audioIcon);
+    }
+    
+    content.appendChild(indicators);
+    
+    // Category and frequency info
+    const meta = document.createElement('div');
+    meta.className = 'tooltip-meta';
+    meta.textContent = `${wordData.category} • Level ${wordData.frequency_score}`;
+    content.appendChild(meta);
+    
+    tooltip.appendChild(content);
+    
+    // Position tooltip
+    document.body.appendChild(tooltip);
+    chipElement.setAttribute('data-has-tooltip', 'true');
+    
+    // Position calculation
+    const chipRect = chipElement.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    
+    // Position above chip with horizontal centering
+    let left = chipRect.left + (chipRect.width / 2) - (tooltipRect.width / 2);
+    let top = chipRect.top - tooltipRect.height - 8;
+    
+    // Keep tooltip in viewport
+    if (left < 8) left = 8;
+    if (left + tooltipRect.width > window.innerWidth - 8) {
+      left = window.innerWidth - tooltipRect.width - 8;
+    }
+    if (top < 8) {
+      top = chipRect.bottom + 8; // Position below if no space above
+    }
+    
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = top + 'px';
+    tooltip.setAttribute('aria-hidden', 'false');
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+      this.hideAssetPreview(chipElement);
+    }, 3000);
+  }
+
+  /**
+   * Hide asset preview tooltip
+   * @param {HTMLElement} chipElement - Chip element to hide tooltip for
+   */
+  hideAssetPreview(chipElement) {
+    if (!chipElement) return;
+    
+    const existingTooltip = document.querySelector('.asset-preview-tooltip');
+    if (existingTooltip) {
+      existingTooltip.remove();
+    }
+    chipElement.removeAttribute('data-has-tooltip');
   }
 
   /**

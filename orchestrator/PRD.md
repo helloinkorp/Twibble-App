@@ -340,19 +340,43 @@ Activity Flow Logic:
 * **Error Recovery**: Graceful degradation to ensure the app remains usable even with network issues.
 * **Design System Performance**: CSS implementation must stay within Design_system.md performance contract (≤100KB CSS budget).
 
-### **5.3 Technical Debt Planning**
+### **5.3 Asset Integration System (Phase 4 - Production Ready)**
 
-* **Storage Migration**: Migrate from localStorage to a cloud database (e.g., Supabase, Firestore).
-* **API Abstraction**: Create a centralized service layer.
-* **Component Library**: Develop a reusable UI component library.
+* **AssetService Architecture**: Centralized service layer for Supabase assets with fallback APIs
+* **Word Database Integration**: 987-word consolidated database with images, audio, and phonics chunks
+* **Caching Strategy**: 30-day localStorage cache with progressive loading and LRU eviction
+* **Fallback APIs**: Pixabay for images, ElevenLabs for TTS when Supabase assets unavailable
+* **Performance Optimization**: Asset compression, lazy loading, and CDN distribution
+
+#### **Asset Data Model (Production)**
+```json
+{
+  "word": "example",
+  "category": "concrete_nouns|abstract_terms|action_verbs|adjectives",
+  "image_url": "https://ozrjfegmexvxmuvhvfct.supabase.co/storage/v1/object/public/word-images/category/word.webp",
+  "audio_url": "https://ozrjfegmexvxmuvhvfct.supabase.co/storage/v1/object/public/word-audio/category/word.mp3",
+  "priority": "high|medium|low",
+  "frequency_score": 1-10,
+  "has_image": true,
+  "has_audio": true,
+  "phonics_chunks": ["chunk1", "chunk2"],
+  "syllables": ["syl-la-bles"]
+}
+```
+
+#### **Production Deployment Requirements**
+* **Custom Domain**: twibble.co with SSL certificate and CDN
+* **Hosting Platform**: Netlify with automatic deployment from Git
+* **Performance Targets**: <3s initial load, <1s asset loading, mobile-first optimization
+* **Monitoring**: Basic analytics, error tracking, and performance metrics
 
 ## **6. Future Expansion Areas**
 
-### **6.1 Post-MVP Enhancements**
+### **6.1 Enhanced Learning Features**
 
 * **OCR Integration**: Image text extraction via Tesseract.js.
 * **Advanced File Import**: PDF and Excel support.
-* **API Integrations**: Pixabay for images, ElevenLabs for TTS.
+* **Extended Asset Library**: Additional word categories and multimedia content.
 * **Cloud Sync**: Google account integration and cross-device synchronization.
 * **Worksheet Generation**: Downloadable classroom materials.
 * **Advanced Activities**: Gamification, puzzles, and crosswords.

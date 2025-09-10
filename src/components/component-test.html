@@ -242,14 +242,13 @@
     </div>
 
     <!-- Component Scripts -->
-    <!-- Component Dependencies -->
-    <script src="./buttons.js"></script>
-    <script src="./cards.js"></script>
-    <script src="./forms.js"></script>
-    <script src="../js/navigation.js"></script>
-    <script src="./interactive.js"></script>
-    
-    <script>
+    <script type="module">
+        // Import component showcase functions
+        import { renderButtonShowcase } from './buttons.js';
+        import { renderCardShowcase } from './cards.js';
+        import { renderFormShowcase } from './forms.js';
+        import { renderInteractiveShowcase } from './interactive.js';
+        import '../js/navigation.js';
         
         // Test individual components
         document.addEventListener('DOMContentLoaded', () => {

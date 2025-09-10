@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Case Issue</title>
+</head>
+<body>
+    <h1>Debug Case Sensitivity Issue</h1>
+    <button onclick="testChristmas()">Test Christmas Word</button>
+    <div id="result"></div>
+    
+    <script type="module">
+        import assetService from './src/js/services/AssetService.js';
+        
+        window.testChristmas = async function() {
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                await assetService.initialize();
+                
+                // Test both cases
+                const testCases = ['Christmas', 'christmas'];
+                
+                for (const word of testCases) {
+                    console.log(`\n=== Testing word: "${word}" ===`);
+                    const wordData = assetService.getWordWithAssets(word);
+                    console.log('Word data:', wordData);
+                    
+                    if (wordData) {
+                        console.log('Image URL from data:', wordData.image_url);
+                        console.log('Audio URL from data:', wordData.audio_url);
+                        
+                        resultDiv.innerHTML += `
+                            <h3>Word: ${word}</h3>
+                            <p>Found: ${wordData ? 'Yes' : 'No'}</p>
+                            <p>Image URL: ${wordData.image_url}</p>
+                            <p>Audio URL: ${wordData.audio_url}</p>
+                            <hr>
+                        `;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML += `<p style="color: red;">Error: ${error.message}</p>`;
+            }
+        };
+        
+        console.log('Debug page loaded');
+    </script>
+</body>
+</html>

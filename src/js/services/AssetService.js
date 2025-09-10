@@ -7,9 +7,13 @@
  * - Integrates phonics chunks from MD file
  * - Provides word lookup with asset URLs
  * - Phonics analysis and chunking
+ * - Real API fallback integration (Pixabay + ElevenLabs)
  * - Comprehensive error handling
  * - ES6 module pattern with proper import/export
  */
+
+// Import local API keys
+import { API_KEYS, API_CONFIG } from '../config/api-keys.local.js';
 
 class AssetService {
     constructor() {
@@ -58,30 +62,26 @@ class AssetService {
             audio: 'https://ozrjfegmexvxmuvhvfct.supabase.co/storage/v1/object/public/word-audio/'
         };
         
-        // Fallback API configuration
+        // Fallback API configuration - Now using real API keys
         this.fallbackConfig = {
             pixabay: {
-                enabled: false, // Set to true in production with real API key
+                enabled: API_CONFIG.ENABLE_PIXABAY_FALLBACK, // Now enabled with real key
                 baseUrl: 'https://pixabay.com/api/',
-                apiKey: this._getEnvVar('PIXABAY_API_KEY', 'mock-dev-key'),
+                apiKey: API_KEYS.PIXABAY_API_KEY,
                 params: {
-                    category: 'photo',
+                    ...API_CONFIG.PIXABAY_SETTINGS,
                     min_width: 200,
-                    min_height: 200,
-                    safesearch: 'true',
-                    image_type: 'photo'
+                    min_height: 200
                 }
             },
             elevenlabs: {
-                enabled: false, // Set to true in production with real API key
+                enabled: API_CONFIG.ENABLE_ELEVENLABS_FALLBACK, // Now enabled with real key
                 baseUrl: 'https://api.elevenlabs.io/v1',
-                apiKey: this._getEnvVar('ELEVENLABS_API_KEY', 'mock-dev-key'),
-                voiceId: 'pNInz6obpgDQGcFmaJgB', // Child-friendly voice
+                apiKey: API_KEYS.ELEVENLABS_API_KEY,
+                voiceId: API_CONFIG.ELEVENLABS_SETTINGS.voice_id,
                 params: {
-                    voice_settings: {
-                        stability: 0.5,
-                        similarity_boost: 0.5
-                    }
+                    model_id: API_CONFIG.ELEVENLABS_SETTINGS.model_id,
+                    voice_settings: API_CONFIG.ELEVENLABS_SETTINGS.voice_settings
                 }
             },
             retry: {
@@ -321,14 +321,15 @@ class AssetService {
             throw new Error('Word parameter must be a non-empty string');
         }
 
-        const normalizedWord = word.toLowerCase().trim();
+        const trimmedWord = word.trim();
+        const normalizedWord = trimmedWord.toLowerCase();
         
         // Try to get cached metadata first
         let wordData = this.getCachedData(normalizedWord, 'metadata');
         
         if (!wordData) {
-            // Check for exact match first
-            wordData = this.wordData[word] || this.wordData[normalizedWord];
+            // Check for exact match first (preserve original case from JSON)
+            wordData = this.wordData[trimmedWord] || this.wordData[normalizedWord];
             
             // If no exact match, try case-insensitive search
             if (!wordData) {
@@ -400,7 +401,8 @@ class AssetService {
             throw new Error('Word parameter must be a non-empty string');
         }
 
-        const normalizedWord = word.toLowerCase().trim();
+        const trimmedWord = word.trim();
+        const normalizedWord = trimmedWord.toLowerCase();
         
         // Check cache first
         const cached = this.getCachedData(normalizedWord, 'phonics');
@@ -599,9 +601,8 @@ class AssetService {
         this.fallbackStats.total_fallback_requests++;
         
         if (!this.fallbackConfig.pixabay.enabled) {
-            console.log(`[DEV] Pixabay API disabled, using mock response for word: ${word}`);
-            // Return mock successful response in development
-            return `https://mock-pixabay.example.com/images/${word}-${category}.webp`;
+            console.log(`[INFO] Pixabay API disabled, falling back to placeholder for word: ${word}`);
+            return `../assets/placeholders/placeholder-${category}.webp`;
         }
         
         try {
@@ -657,9 +658,8 @@ class AssetService {
         this.fallbackStats.total_fallback_requests++;
         
         if (!this.fallbackConfig.elevenlabs.enabled) {
-            console.log(`[DEV] ElevenLabs API disabled, using mock response for word: ${word}`);
-            // Return mock successful response in development
-            return `https://mock-elevenlabs.example.com/audio/${word}-${category}.mp3`;
+            console.log(`[INFO] ElevenLabs API disabled, falling back to placeholder for word: ${word}`);
+            return `../assets/placeholders/placeholder-audio.mp3`;
         }
         
         try {
@@ -746,7 +746,8 @@ class AssetService {
      * @returns {Promise<string>} Asset URL (guaranteed to return something)
      */
     async getAssetWithFallbackCached(word, assetType) {
-        const normalizedWord = word.toLowerCase().trim();
+        const trimmedWord = word.trim();
+        const normalizedWord = trimmedWord.toLowerCase();
         
         // Check cache for validated asset URL first
         const cachedAsset = this.getCachedData(normalizedWord, assetType);

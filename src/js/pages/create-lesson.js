@@ -1,5 +1,5 @@
         // Use consolidated navigation system - createHeader is now in NavigationUtils
-        import '../navigation.js';
+        import { NavigationManager, NavigationUtils } from '../navigation.js';
         import { createCtaButton, createSecondaryButton } from '../../components/buttons.js';
         import { createTextInput, createNumberInput } from '../../components/forms.js';
         import { ChipManager, createWordChip } from '../../components/chips.js';
@@ -28,6 +28,7 @@
 
         // Initialize page
         function initializePage() {
+            const navigationManager = new NavigationManager();
             console.log('Initializing create-lesson page...');
             
             // Always initialize accordion first (critical for UI)
@@ -290,19 +291,19 @@
                 }
             }
             
-            const header = window.NavigationUtils.createHeader({
+            const header = NavigationUtils.createHeader({
                 showHome: true,
                 user: userSettings,
                 onHome: () => {
-                    if (window.navigationManager) {
-                        window.navigationManager.goHome();
+                    if (navigationManager) {
+                        navigationManager.goHome();
                     } else {
                         window.location.href = 'index.html';
                     }
                 },
                 onProfile: () => {
-                    if (window.navigationManager) {
-                        window.navigationManager.goHome();
+                    if (navigationManager) {
+                        navigationManager.goHome();
                     } else {
                         window.location.href = 'index.html';
                     }
@@ -922,8 +923,8 @@
             
             if (backBtn) {
                 backBtn.addEventListener('click', () => {
-                    if (window.navigationManager) {
-                        window.navigationManager.goBack();
+                    if (navigationManager) {
+                        navigationManager.goBack();
                     } else {
                         window.location.href = 'teacher-dashboard.html';
                     }

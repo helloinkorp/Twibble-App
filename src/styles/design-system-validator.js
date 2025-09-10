@@ -537,15 +537,6 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = DesignSystemValidator;
 }
 
-// Global namespace for browser usage
-if (typeof window !== 'undefined') {
-  window.DesignSystemValidator = DesignSystemValidator;
-  
-  // Add developer console commands
-  window.dsValidate = () => DesignSystemValidator.logReport();
-  window.dsDevMode = () => DesignSystemValidator.enableDevMode();
-  window.dsDevOff = () => DesignSystemValidator.disableDevMode();
-  
-  console.log('🎨 Design System Validator loaded');
-  console.log('Commands: dsValidate(), dsDevMode(), dsDevOff()');
-}
+// ES6 export for module usage
+export { DesignSystemValidator };
+

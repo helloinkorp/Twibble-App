@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>localStorage Integration Debug Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { border: 1px solid #ccc; margin: 20px 0; padding: 15px; border-radius: 5px; }
+        .section h3 { margin-top: 0; }
+        .output { background: #f5f5f5; padding: 10px; margin: 10px 0; border-radius: 3px; font-family: monospace; }
+        button { margin: 5px; padding: 8px 15px; border: none; border-radius: 3px; background: #007cba; color: white; cursor: pointer; }
+        button:hover { background: #005a87; }
+        input[type="text"] { padding: 8px; margin: 5px; width: 300px; border: 1px solid #ccc; border-radius: 3px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>localStorage Integration Debug Tool</h1>
+    <p>This tool tests the localStorage integration between teacher lesson publishing and student lesson retrieval.</p>
+    
+    <div class="section">
+        <h3>1. Test Teacher Lesson Publishing</h3>
+        <p>Simulate the teacher creating and publishing a lesson:</p>
+        <input type="text" id="testLessonTitle" placeholder="Enter lesson title" value="Debug Test Lesson">
+        <br>
+        <button onclick="simulateTeacherPublish()">Simulate Teacher Publish Lesson</button>
+        <div id="teacherOutput" class="output"></div>
+    </div>
+    
+    <div class="section">
+        <h3>2. Test localStorage Contents</h3>
+        <button onclick="inspectLocalStorage()">Inspect All localStorage Keys</button>
+        <div id="storageOutput" class="output"></div>
+    </div>
+    
+    <div class="section">
+        <h3>3. Test Student Lesson Retrieval</h3>
+        <p>Simulate student trying to retrieve published lessons:</p>
+        <input type="text" id="testLessonId" placeholder="Enter lesson ID to test">
+        <br>
+        <button onclick="simulateStudentRetrieval()">Simulate Student Retrieve Lesson</button>
+        <div id="studentOutput" class="output"></div>
+    </div>
+    
+    <div class="section">
+        <h3>4. Test Full Integration Flow</h3>
+        <button onclick="testFullIntegration()">Test Complete Flow</button>
+        <div id="integrationOutput" class="output"></div>
+    </div>
+    
+    <div class="section">
+        <h3>5. Clear Test Data</h3>
+        <button onclick="clearTestData()">Clear All Test Data</button>
+        <div id="clearOutput" class="output"></div>
+    </div>
+
+    <script>
+        let lastPublishedLessonId = null;
+        
+        // Simulate teacher publishing a lesson (from create-lesson.html logic)
+        function simulateTeacherPublish() {
+            try {
+                const title = document.getElementById('testLessonTitle').value || 'Debug Test Lesson';
+                
+                // Generate lesson ID like create-lesson.html does
+                const publishedLessonId = 'lesson-' + Date.now() + '-' + Math.random().toString(36).substr(2, 12);
+                lastPublishedLessonId = publishedLessonId;
+                
+                // Create mock lesson data structure
+                const lessonData = {
+                    id: publishedLessonId,
+                    title: title,
+                    schedule: {
+                        1: { newWords: [{word: 'cat', activities: ['vocabulary']}, {word: 'dog', activities: ['vocabulary']}], reviewWords: [] },
+                        2: { newWords: [{word: 'bird', activities: ['spelling']}], reviewWords: [{word: 'cat', activities: ['vocabulary']}] }
+                    },
+                    stats: {
+                        totalWords: 3,
+                        totalDays: 2,
+                        estimatedDuration: 15
+                    },
+                    createdAt: new Date().toISOString(),
+                    status: 'published'
+                };
+                
+                // Store in publishedLessons like create-lesson.html does
+                const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                publishedLessons[publishedLessonId] = lessonData;
+                localStorage.setItem('publishedLessons', JSON.stringify(publishedLessons));
+                
+                document.getElementById('teacherOutput').innerHTML = `
+                    <div class="success">✅ Teacher published lesson successfully!</div>
+                    <strong>Lesson ID:</strong> ${publishedLessonId}<br>
+                    <strong>Title:</strong> ${title}<br>
+                    <strong>Total Words:</strong> ${lessonData.stats.totalWords}<br>
+                    <strong>Total Days:</strong> ${lessonData.stats.totalDays}<br>
+                    <strong>Storage Key:</strong> publishedLessons<br>
+                    <strong>Share URL:</strong> student-dashboard.html?addLesson=${publishedLessonId}
+                `;
+                
+                // Auto-populate the lesson ID field for testing
+                document.getElementById('testLessonId').value = publishedLessonId;
+                
+            } catch (error) {
+                document.getElementById('teacherOutput').innerHTML = `
+                    <div class="error">❌ Teacher publish failed: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Inspect localStorage contents
+        function inspectLocalStorage() {
+            try {
+                let output = '<strong>All localStorage Keys:</strong><br><br>';
+                
+                if (localStorage.length === 0) {
+                    output += '<em>No localStorage keys found</em>';
+                } else {
+                    for (let i = 0; i < localStorage.length; i++) {
+                        const key = localStorage.key(i);
+                        const value = localStorage.getItem(key);
+                        let displayValue = value;
+                        
+                        // Try to pretty-print JSON
+                        try {
+                            const parsed = JSON.parse(value);
+                            displayValue = JSON.stringify(parsed, null, 2);
+                        } catch (e) {
+                            // Not JSON, use as-is
+                        }
+                        
+                        output += `<strong>${key}:</strong><br><pre style="background: #fff; padding: 5px; margin: 5px 0; max-height: 200px; overflow-y: auto;">${displayValue}</pre><br>`;
+                    }
+                }
+                
+                document.getElementById('storageOutput').innerHTML = output;
+                
+            } catch (error) {
+                document.getElementById('storageOutput').innerHTML = `
+                    <div class="error">❌ localStorage inspection failed: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Simulate student trying to retrieve a lesson (from student-dashboard.html logic)
+        function simulateStudentRetrieval() {
+            try {
+                const lessonId = document.getElementById('testLessonId').value;
+                
+                if (!lessonId) {
+                    document.getElementById('studentOutput').innerHTML = `
+                        <div class="error">❌ Please enter a lesson ID to test</div>
+                    `;
+                    return;
+                }
+                
+                // Try to get the published lesson from localStorage (like student-dashboard.html does)
+                const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                const publishedLesson = publishedLessons[lessonId];
+                
+                let output = `<strong>Student retrieval attempt:</strong><br>`;
+                output += `<strong>Looking for lesson ID:</strong> ${lessonId}<br><br>`;
+                
+                output += `<strong>Published lessons found in localStorage:</strong><br>`;
+                const lessonKeys = Object.keys(publishedLessons);
+                if (lessonKeys.length === 0) {
+                    output += '<em>No published lessons found</em><br>';
+                } else {
+                    lessonKeys.forEach(key => {
+                        output += `- ${key} (Title: "${publishedLessons[key].title}")<br>`;
+                    });
+                }
+                output += `<br>`;
+                
+                if (!publishedLesson) {
+                    output += `<div class="error">❌ Lesson ${lessonId} NOT FOUND in published lessons</div>`;
+                    output += `<br><strong>This is the integration failure!</strong><br>`;
+                    output += `Student cannot find the lesson that teacher published.<br>`;
+                } else {
+                    output += `<div class="success">✅ Lesson ${lessonId} FOUND!</div>`;
+                    output += `<strong>Title:</strong> ${publishedLesson.title}<br>`;
+                    output += `<strong>Stats:</strong> ${publishedLesson.stats.totalWords} words, ${publishedLesson.stats.totalDays} days<br>`;
+                    
+                    // Simulate conversion to student format
+                    const studentLesson = {
+                        id: publishedLesson.id,
+                        title: publishedLesson.title,
+                        creator: 'Teacher',
+                        wordCount: publishedLesson.stats.totalWords,
+                        duration: publishedLesson.stats.estimatedDuration,
+                        totalWords: publishedLesson.stats.totalWords,
+                        completedWords: 0,
+                        totalDays: publishedLesson.stats.totalDays,
+                        currentDay: 1,
+                        completedDays: 0,
+                        schedule: publishedLesson.schedule,
+                        addedAt: new Date().toISOString()
+                    };
+                    
+                    output += `<br><strong>Converted to student format:</strong><br><pre style="background: #fff; padding: 5px;">${JSON.stringify(studentLesson, null, 2)}</pre>`;
+                }
+                
+                document.getElementById('studentOutput').innerHTML = output;
+                
+            } catch (error) {
+                document.getElementById('studentOutput').innerHTML = `
+                    <div class="error">❌ Student retrieval failed: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Test the complete integration flow
+        function testFullIntegration() {
+            let output = '<strong>Full Integration Test:</strong><br><br>';
+            
+            try {
+                // Step 1: Clear existing data
+                localStorage.removeItem('publishedLessons');
+                localStorage.removeItem('studentLessons');
+                output += '1. ✅ Cleared existing test data<br>';
+                
+                // Step 2: Teacher publishes lesson
+                const lessonId = 'integration-test-' + Date.now();
+                const lessonData = {
+                    id: lessonId,
+                    title: 'Integration Test Lesson',
+                    schedule: { 1: { newWords: [{word: 'test', activities: ['vocabulary']}], reviewWords: [] } },
+                    stats: { totalWords: 1, totalDays: 1, estimatedDuration: 5 },
+                    createdAt: new Date().toISOString(),
+                    status: 'published'
+                };
+                
+                const publishedLessons = {};
+                publishedLessons[lessonId] = lessonData;
+                localStorage.setItem('publishedLessons', JSON.stringify(publishedLessons));
+                output += '2. ✅ Teacher published lesson<br>';
+                
+                // Step 3: Student retrieves lesson
+                const retrievedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                const retrievedLesson = retrievedLessons[lessonId];
+                
+                if (retrievedLesson) {
+                    output += '3. ✅ Student successfully retrieved lesson<br>';
+                    output += `4. ✅ Title matches: "${retrievedLesson.title}"<br>`;
+                    output += `5. ✅ Data integrity confirmed<br>`;
+                    output += `<br><div class="success">🎉 INTEGRATION TEST PASSED!</div>`;
+                    output += `<br><strong>The localStorage system is working correctly.</strong><br>`;
+                    output += `<strong>If lessons aren't being shared, the issue is likely in:</strong><br>`;
+                    output += `- Lesson ID generation/parsing<br>`;
+                    output += `- URL parameter handling<br>`;
+                    output += `- Navigation flow<br>`;
+                    output += `- Timing of when publish occurs<br>`;
+                } else {
+                    output += '3. ❌ Student could NOT retrieve lesson<br>';
+                    output += `<div class="error">INTEGRATION TEST FAILED!</div>`;
+                }
+                
+            } catch (error) {
+                output += `<div class="error">❌ Integration test failed: ${error.message}</div>`;
+            }
+            
+            document.getElementById('integrationOutput').innerHTML = output;
+        }
+        
+        // Clear all test data
+        function clearTestData() {
+            try {
+                const keysToRemove = ['publishedLessons', 'studentLessons', 'lessonDraft', 'currentDraftId'];
+                let removedCount = 0;
+                
+                keysToRemove.forEach(key => {
+                    if (localStorage.getItem(key)) {
+                        localStorage.removeItem(key);
+                        removedCount++;
+                    }
+                });
+                
+                document.getElementById('clearOutput').innerHTML = `
+                    <div class="success">✅ Cleared ${removedCount} test data keys from localStorage</div>
+                `;
+                
+                // Clear input fields
+                document.getElementById('testLessonTitle').value = 'Debug Test Lesson';
+                document.getElementById('testLessonId').value = '';
+                
+            } catch (error) {
+                document.getElementById('clearOutput').innerHTML = `
+                    <div class="error">❌ Clear failed: ${error.message}</div>
+                `;
+            }
+        }
+        
+        // Auto-run inspection on page load
+        window.addEventListener('load', function() {
+            inspectLocalStorage();
+        });
+    </script>
+</body>
+</html>

@@ -81,7 +81,10 @@
       "Bash(copy typography-audit-validation.html testsvalidation )",
       "Bash(copy validate-file-upload-fix.html testsvalidation )",
       "Bash(copy validate-file-upload-staging-fix.html testsvalidation)",
-      "Bash(sed:*)"
+      "Bash(sed:*)",
+      "Bash(find:*)",
+      "mcp__playwright__browser_handle_dialog",
+      "mcp__playwright__browser_evaluate"
     ],
     "deny": [
       "Bash(rm:*)",

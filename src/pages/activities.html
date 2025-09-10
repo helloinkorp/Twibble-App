@@ -549,7 +549,7 @@
             color: var(--color-primary);
         }
         
-        /* Loading and completion styles */
+        /* Loading and completion styles with performance enhancements */
         .loading {
             display: flex;
             flex-direction: column;
@@ -567,6 +567,111 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
+        }
+
+        /* Progressive Loading Indicators */
+        .loading-progress {
+            width: 100%;
+            max-width: 200px;
+            height: 4px;
+            background: var(--color-gray-200);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: var(--space-2) 0;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .loading-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: var(--space-2);
+        }
+
+        .loading-speed {
+            font-size: var(--font-size-xs);
+            color: var(--color-gray-500);
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .connection-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .connection-fast { background: var(--color-success); }
+        .connection-medium { background: var(--color-warning); }
+        .connection-slow { background: var(--color-error); }
+        .connection-unknown { background: var(--color-gray-400); }
+
+        /* Performance Dashboard */
+        .performance-dashboard {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: var(--space-2);
+            border-radius: var(--border-radius-md);
+            font-size: var(--font-size-xs);
+            font-family: monospace;
+            min-width: 200px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .performance-dashboard.active {
+            display: block;
+        }
+
+        .perf-metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-1);
+        }
+
+        .perf-good { color: #4ade80; }
+        .perf-warning { color: #facc15; }
+        .perf-error { color: #f87171; }
+
+        /* Enhanced Image Loading States */
+        .image-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 150px;
+            background: var(--color-gray-50);
+            border-radius: var(--border-radius-md);
+            transition: all 0.3s ease;
+        }
+
+        .image-loading.optimizing {
+            background: linear-gradient(45deg, var(--color-gray-50) 25%, transparent 25%), 
+                        linear-gradient(-45deg, var(--color-gray-50) 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, var(--color-gray-50) 75%), 
+                        linear-gradient(-45deg, transparent 75%, var(--color-gray-50) 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            animation: barberpole 2s linear infinite;
+        }
+
+        @keyframes barberpole {
+            100% {
+                background-position: 20px 20px, 20px 30px, 30px 10px, 10px 20px;
+            }
         }
         
         .completion-message {
@@ -641,17 +746,63 @@
         <main id="main-content" class="main-content">
             <div class="activity-container">
                 <div class="activity-card" id="activityCard">
-                    <!-- Loading state -->
+                    <!-- Enhanced Loading state with performance indicators -->
                     <div class="loading" id="loadingState">
                         <span class="material-symbols-outlined">hourglass_empty</span>
                         <p>Loading activities...</p>
+                        <div class="loading-progress">
+                            <div class="loading-progress-bar" id="loadingProgressBar"></div>
+                        </div>
+                        <div class="loading-info">
+                            <div class="loading-speed" id="connectionInfo">
+                                <span class="connection-indicator connection-unknown"></span>
+                                Detecting connection...
+                            </div>
+                            <div id="loadingTime" style="font-size: var(--font-size-xs); color: var(--color-gray-400);">
+                                Optimizing for mobile...
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </main>
     </div>
 
+    <!-- Performance Dashboard (toggle with Ctrl+Shift+P) -->
+    <div class="performance-dashboard" id="performanceDashboard">
+        <div style="font-weight: bold; margin-bottom: var(--space-2); text-align: center;">
+            Performance Monitor
+        </div>
+        <div class="perf-metric">
+            <span>Connection:</span>
+            <span id="perfConnection" class="perf-good">Unknown</span>
+        </div>
+        <div class="perf-metric">
+            <span>Avg Load Time:</span>
+            <span id="perfLoadTime" class="perf-good">0ms</span>
+        </div>
+        <div class="perf-metric">
+            <span>Cache Hit Rate:</span>
+            <span id="perfCacheRate" class="perf-good">0%</span>
+        </div>
+        <div class="perf-metric">
+            <span>Memory Usage:</span>
+            <span id="perfMemory" class="perf-good">0MB</span>
+        </div>
+        <div class="perf-metric">
+            <span>Failed Requests:</span>
+            <span id="perfFailed" class="perf-good">0</span>
+        </div>
+        <div class="perf-metric">
+            <span>Preloaded Assets:</span>
+            <span id="perfPreloaded" class="perf-good">0</span>
+        </div>
+    </div>
+
     <script type="module">
+        // Import AssetService for real Supabase asset integration
+        import assetService from '../js/services/AssetService.js';
+
         // State management
         let currentState = {
             lessonId: 'test-lesson',
@@ -698,12 +849,13 @@
             }
         };
 
-        // Activity types and flow
+        // Activity types - teacher assignments now control flow, not hardcoded order
         const ACTIVITY_TYPES = ['vocabulary', 'phonics', 'spelling'];
-        const ACTIVITY_ORDER = {
-            new: ACTIVITY_TYPES,      // NEW words: V → P → S
-            review: ACTIVITY_TYPES    // REVIEW words: V → P → S
-        };
+        // DEPRECATED: ACTIVITY_ORDER no longer used - teacher assignments determine activities
+        // const ACTIVITY_ORDER = {
+        //     new: ACTIVITY_TYPES,      // NEW words: V → P → S  
+        //     review: ACTIVITY_TYPES    // REVIEW words: V → P → S
+        // };
 
         // Initialize page
         document.addEventListener('DOMContentLoaded', () => {
@@ -711,44 +863,985 @@
             setupEventListeners();
         });
 
-        function initializePage() {
-            
-            // Skip all navigation and role checks - direct test mode
-            currentState.lessonId = 'test-lesson';
-            currentState.dayNumber = 1;
-            
-            // Load test lesson data
-            loadTestLessonData();
-        }
-        
-        function loadTestLessonData() {
-            
-            // Use test data directly
-            const lessonData = TEST_LESSON_DATA;
-            const dayData = lessonData.days[currentState.dayNumber];
-            
-            if (!dayData) {
-                showError('Day not found');
-                return;
+        async function initializePage() {
+            try {
+                // Start enhanced loading display
+                loadingEnhancer.showEnhancedLoading();
+                
+                // Initialize performance monitoring and connection detection
+                performanceOptimizer.initialize();
+                
+                // Initialize AssetService first
+                console.log('🚀 Initializing AssetService...');
+                const assetServiceReady = await assetService.initialize();
+                
+                if (!assetServiceReady) {
+                    console.warn('AssetService initialization failed - continuing with placeholder assets');
+                }
+                
+                // Parse URL parameters for lesson ID and day
+                const urlParams = new URLSearchParams(window.location.search);
+                currentState.lessonId = urlParams.get('lesson') || urlParams.get('lessonId') || 'test-lesson';
+                currentState.dayNumber = parseInt(urlParams.get('day') || urlParams.get('dayId') || '1');
+                
+                console.log('📝 Loading lesson:', currentState.lessonId, 'Day:', currentState.dayNumber);
+                
+                // Load actual lesson data
+                loadActualLessonData();
+                
+                // Complete loading animation
+                loadingEnhancer.completeLoading();
+                
+                console.log('✅ Page initialization completed with performance optimization');
+            } catch (error) {
+                console.error('Failed to initialize activities page:', error);
+                loadingEnhancer.completeLoading();
+                showError('Failed to initialize activities. Please reload the page.');
             }
+        }
 
-            currentState.words = dayData.words;
-            generateActivityFlow();
-            loadProgress();
-            startActivities();
+        // ===================================================================
+        // PERFORMANCE OPTIMIZATION SYSTEM
+        // Mobile-first asset loading with <1s target performance
+        // ===================================================================
+        
+        const performanceOptimizer = {
+            // Connection and network state
+            connection: {
+                speed: 'unknown', // fast, medium, slow, unknown
+                type: 'unknown',  // wifi, cellular, ethernet, unknown
+                effectiveType: 'unknown', // 4g, 3g, 2g, slow-2g
+                rtt: null,
+                downlink: null,
+                saveData: false,
+                lastDetection: Date.now()
+            },
+            
+            // Performance configuration
+            config: {
+                targetLoadTime: 1000, // <1s target for mobile
+                memoryLimit: 50 * 1024 * 1024, // 50MB limit
+                concurrentLoads: 3, // Max concurrent asset loads
+                preloadNext: 2, // Preload next 2 activities
+                adaptiveQuality: true,
+                cachePriority: true,
+                batteryAware: true
+            },
+            
+            // Asset preloading queue with priority
+            assetQueue: {
+                high: [], // Current activity assets
+                medium: [], // Next activity assets
+                low: [], // Background preloading
+                loading: new Set(), // Currently loading assets
+                cached: new Map(), // Cached asset URLs with validation
+                failed: new Set() // Failed assets to avoid retries
+            },
+            
+            // Performance metrics
+            metrics: {
+                connectionDetectionTime: 0,
+                averageAssetLoadTime: 0,
+                cacheHitRate: 0,
+                memoryUsage: 0,
+                loadingTimes: [],
+                networkRequests: 0,
+                failedRequests: 0,
+                backgroundLoads: 0
+            },
+            
+            // Memory management
+            memoryTracker: {
+                currentUsage: 0,
+                maxUsage: 0,
+                cleanupThreshold: 40 * 1024 * 1024, // 40MB cleanup threshold
+                lastCleanup: Date.now(),
+                objectUrls: new Set() // Track created object URLs for cleanup
+            },
+
+            /**
+             * Initialize performance optimization system
+             */
+            initialize() {
+                console.log('🚀 Initializing Performance Optimizer for Mobile Asset Loading');
+                const startTime = performance.now();
+                
+                // Detect network connection
+                this.detectConnection();
+                
+                // Setup connection monitoring
+                this.setupConnectionMonitoring();
+                
+                // Initialize memory tracking
+                this.initializeMemoryTracking();
+                
+                // Setup battery-aware loading if supported
+                this.setupBatteryAwareLoading();
+                
+                // Setup performance monitoring
+                this.setupPerformanceMonitoring();
+                
+                this.metrics.connectionDetectionTime = performance.now() - startTime;
+                console.log(`✅ Performance Optimizer initialized in ${this.metrics.connectionDetectionTime.toFixed(2)}ms`);
+                console.log(`📡 Connection: ${this.connection.speed} (${this.connection.effectiveType})`);
+            },
+
+            /**
+             * Detect network connection quality and type
+             */
+            detectConnection() {
+                // Use Network Information API if available
+                if ('connection' in navigator || 'mozConnection' in navigator || 'webkitConnection' in navigator) {
+                    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+                    
+                    if (connection) {
+                        this.connection.effectiveType = connection.effectiveType || 'unknown';
+                        this.connection.type = connection.type || 'unknown';
+                        this.connection.rtt = connection.rtt || null;
+                        this.connection.downlink = connection.downlink || null;
+                        this.connection.saveData = connection.saveData || false;
+                        
+                        // Categorize speed based on effective type
+                        switch (connection.effectiveType) {
+                            case '4g':
+                                this.connection.speed = 'fast';
+                                this.config.concurrentLoads = 4;
+                                break;
+                            case '3g':
+                                this.connection.speed = 'medium';
+                                this.config.concurrentLoads = 2;
+                                break;
+                            case '2g':
+                            case 'slow-2g':
+                                this.connection.speed = 'slow';
+                                this.config.concurrentLoads = 1;
+                                this.config.adaptiveQuality = true;
+                                break;
+                            default:
+                                this.connection.speed = 'unknown';
+                                this.config.concurrentLoads = 2;
+                        }
+                        
+                        console.log(`📡 Network detected: ${connection.effectiveType} (${connection.type}), RTT: ${connection.rtt}ms, Downlink: ${connection.downlink}Mbps`);
+                    }
+                } else {
+                    // Fallback: timing-based connection detection
+                    this.performTimingBasedDetection();
+                }
+                
+                // Adjust configuration based on data saver mode
+                if (this.connection.saveData) {
+                    this.config.preloadNext = 1;
+                    this.config.concurrentLoads = Math.max(1, Math.floor(this.config.concurrentLoads / 2));
+                    console.log('💾 Data Saver mode detected - reducing preloading');
+                }
+            },
+
+            /**
+             * Fallback timing-based connection detection
+             */
+            async performTimingBasedDetection() {
+                try {
+                    const testStart = performance.now();
+                    const testImage = new Image();
+                    testImage.src = '/src/assets/placeholders/word-placeholder.webp?' + Date.now();
+                    
+                    await new Promise((resolve, reject) => {
+                        testImage.onload = resolve;
+                        testImage.onerror = reject;
+                        setTimeout(reject, 5000); // 5s timeout
+                    });
+                    
+                    const loadTime = performance.now() - testStart;
+                    
+                    if (loadTime < 200) {
+                        this.connection.speed = 'fast';
+                        this.config.concurrentLoads = 4;
+                    } else if (loadTime < 1000) {
+                        this.connection.speed = 'medium';
+                        this.config.concurrentLoads = 2;
+                    } else {
+                        this.connection.speed = 'slow';
+                        this.config.concurrentLoads = 1;
+                    }
+                    
+                    console.log(`⏱️ Timing-based detection: ${this.connection.speed} (${loadTime.toFixed(2)}ms)`);
+                } catch (error) {
+                    console.warn('⚠️ Connection detection failed, using conservative defaults');
+                    this.connection.speed = 'slow';
+                    this.config.concurrentLoads = 1;
+                }
+            },
+
+            /**
+             * Setup connection change monitoring
+             */
+            setupConnectionMonitoring() {
+                if ('connection' in navigator) {
+                    navigator.connection.addEventListener('change', () => {
+                        console.log('📡 Network connection changed');
+                        this.detectConnection();
+                    });
+                }
+            },
+
+            /**
+             * Initialize memory usage tracking
+             */
+            initializeMemoryTracking() {
+                if ('memory' in performance) {
+                    this.memoryTracker.currentUsage = performance.memory.usedJSHeapSize;
+                    this.memoryTracker.maxUsage = this.memoryTracker.currentUsage;
+                    
+                    // Monitor memory every 30 seconds
+                    setInterval(() => {
+                        this.updateMemoryMetrics();
+                        if (this.memoryTracker.currentUsage > this.memoryTracker.cleanupThreshold) {
+                            this.performMemoryCleanup();
+                        }
+                    }, 30000);
+                }
+            },
+
+            /**
+             * Setup battery-aware loading
+             */
+            setupBatteryAwareLoading() {
+                if ('getBattery' in navigator) {
+                    navigator.getBattery().then(battery => {
+                        const adjustForBattery = () => {
+                            if (battery.level < 0.2 && !battery.charging) {
+                                // Low battery: reduce preloading
+                                this.config.preloadNext = 1;
+                                this.config.concurrentLoads = 1;
+                                console.log('🔋 Low battery detected - reducing asset loading');
+                            } else if (battery.charging) {
+                                // Charging: normal loading
+                                this.detectConnection(); // Reset to connection-based defaults
+                                console.log('🔌 Charging detected - normal asset loading');
+                            }
+                        };
+                        
+                        battery.addEventListener('levelchange', adjustForBattery);
+                        battery.addEventListener('chargingchange', adjustForBattery);
+                        adjustForBattery(); // Initial check
+                    });
+                }
+            },
+
+            /**
+             * Setup performance monitoring
+             */
+            setupPerformanceMonitoring() {
+                // Monitor asset loading performance
+                const observer = new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        if (entry.initiatorType === 'img' || entry.initiatorType === 'audio') {
+                            this.metrics.loadingTimes.push(entry.duration);
+                            this.metrics.networkRequests++;
+                            
+                            // Update average load time
+                            this.metrics.averageAssetLoadTime = 
+                                this.metrics.loadingTimes.reduce((sum, time) => sum + time, 0) / 
+                                this.metrics.loadingTimes.length;
+                        }
+                    }
+                });
+                
+                observer.observe({entryTypes: ['resource']});
+            },
+
+            /**
+             * Preload assets for current and next activities with priority
+             */
+            async preloadActivityAssets(activities, currentIndex) {
+                const preloadPromises = [];
+                
+                // High priority: Current activity
+                if (activities[currentIndex]) {
+                    preloadPromises.push(this.preloadAssetWithPriority(activities[currentIndex], 'high'));
+                }
+                
+                // Medium priority: Next activities
+                for (let i = 1; i <= this.config.preloadNext && (currentIndex + i) < activities.length; i++) {
+                    if (activities[currentIndex + i]) {
+                        preloadPromises.push(this.preloadAssetWithPriority(activities[currentIndex + i], 'medium'));
+                    }
+                }
+                
+                // Execute preloading with concurrency control
+                await this.executeConcurrentPreloading(preloadPromises);
+            },
+
+            /**
+             * Preload assets for a specific activity with priority
+             */
+            async preloadAssetWithPriority(activity, priority) {
+                if (!activity.word || !activity.word.word) return;
+                
+                const word = activity.word.word;
+                const wordData = assetService.getWordWithAssets(word);
+                
+                if (!wordData) return;
+                
+                const assetPromises = [];
+                
+                // Preload image if available
+                if (wordData.has_image && wordData.image_url) {
+                    assetPromises.push(this.preloadSingleAsset(wordData.image_url, 'image', word, priority));
+                }
+                
+                // Preload audio if available (lower priority for slow connections)
+                if (wordData.has_audio && wordData.audio_url) {
+                    const audioPriority = this.connection.speed === 'slow' ? 'low' : priority;
+                    assetPromises.push(this.preloadSingleAsset(wordData.audio_url, 'audio', word, audioPriority));
+                }
+                
+                await Promise.allSettled(assetPromises);
+            },
+
+            /**
+             * Preload a single asset with caching and validation
+             */
+            async preloadSingleAsset(url, type, word, priority) {
+                const assetKey = `${word}_${type}`;
+                
+                // Skip if already cached or currently loading
+                if (this.assetQueue.cached.has(assetKey) || this.assetQueue.loading.has(assetKey)) {
+                    return;
+                }
+                
+                // Skip if previously failed (avoid retry loops)
+                if (this.assetQueue.failed.has(assetKey)) {
+                    return;
+                }
+                
+                this.assetQueue.loading.add(assetKey);
+                const startTime = performance.now();
+                
+                try {
+                    if (type === 'image') {
+                        await this.preloadImage(url, word, priority);
+                    } else if (type === 'audio') {
+                        await this.preloadAudio(url, word, priority);
+                    }
+                    
+                    const loadTime = performance.now() - startTime;
+                    this.assetQueue.cached.set(assetKey, {
+                        url: url,
+                        loadTime: loadTime,
+                        priority: priority,
+                        timestamp: Date.now()
+                    });
+                    
+                    console.log(`✅ Preloaded ${type} for '${word}' in ${loadTime.toFixed(2)}ms (${priority})`);
+                    
+                } catch (error) {
+                    console.warn(`❌ Failed to preload ${type} for '${word}':`, error.message);
+                    this.assetQueue.failed.add(assetKey);
+                    this.metrics.failedRequests++;
+                } finally {
+                    this.assetQueue.loading.delete(assetKey);
+                }
+            },
+
+            /**
+             * Preload image with adaptive quality
+             */
+            async preloadImage(url, word, priority) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    const timeout = this.getTimeoutForPriority(priority);
+                    
+                    const timeoutId = setTimeout(() => {
+                        reject(new Error(`Image preload timeout (${timeout}ms)`));
+                    }, timeout);
+                    
+                    img.onload = () => {
+                        clearTimeout(timeoutId);
+                        resolve();
+                    };
+                    
+                    img.onerror = () => {
+                        clearTimeout(timeoutId);
+                        reject(new Error('Image failed to load'));
+                    };
+                    
+                    img.src = url;
+                });
+            },
+
+            /**
+             * Preload audio with smart buffering
+             */
+            async preloadAudio(url, word, priority) {
+                return new Promise((resolve, reject) => {
+                    const audio = new Audio();
+                    const timeout = this.getTimeoutForPriority(priority);
+                    
+                    const timeoutId = setTimeout(() => {
+                        reject(new Error(`Audio preload timeout (${timeout}ms)`));
+                    }, timeout);
+                    
+                    audio.addEventListener('canplaythrough', () => {
+                        clearTimeout(timeoutId);
+                        resolve();
+                    });
+                    
+                    audio.addEventListener('error', () => {
+                        clearTimeout(timeoutId);
+                        reject(new Error('Audio failed to load'));
+                    });
+                    
+                    audio.preload = 'auto';
+                    audio.src = url;
+                    audio.load();
+                });
+            },
+
+            /**
+             * Get timeout based on priority and connection speed
+             */
+            getTimeoutForPriority(priority) {
+                const baseTimeouts = {
+                    high: 2000,
+                    medium: 5000,
+                    low: 10000
+                };
+                
+                const speedMultipliers = {
+                    fast: 1.0,
+                    medium: 1.5,
+                    slow: 2.0,
+                    unknown: 2.0
+                };
+                
+                return baseTimeouts[priority] * speedMultipliers[this.connection.speed];
+            },
+
+            /**
+             * Execute concurrent preloading with rate limiting
+             */
+            async executeConcurrentPreloading(promises) {
+                const chunks = [];
+                for (let i = 0; i < promises.length; i += this.config.concurrentLoads) {
+                    chunks.push(promises.slice(i, i + this.config.concurrentLoads));
+                }
+                
+                for (const chunk of chunks) {
+                    await Promise.allSettled(chunk);
+                    
+                    // Small delay between chunks to avoid overwhelming the network
+                    if (this.connection.speed === 'slow') {
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                    }
+                }
+            },
+
+            /**
+             * Get optimized asset URL with fallback handling
+             */
+            async getOptimizedAssetUrl(word, assetType) {
+                const assetKey = `${word}_${assetType}`;
+                const cached = this.assetQueue.cached.get(assetKey);
+                
+                if (cached) {
+                    console.log(`🎯 Cache hit for ${assetType}: ${word}`);
+                    return cached.url;
+                }
+                
+                // Use AssetService with fallback
+                try {
+                    const url = await assetService.getAssetWithFallbackCached(word, assetType);
+                    return url;
+                } catch (error) {
+                    console.error(`Failed to get optimized ${assetType} URL for '${word}':`, error);
+                    return assetType === 'image' 
+                        ? '/src/assets/placeholders/word-placeholder.webp'
+                        : '/src/assets/placeholders/word-audio-placeholder.mp3';
+                }
+            },
+
+            /**
+             * Update memory usage metrics
+             */
+            updateMemoryMetrics() {
+                if ('memory' in performance) {
+                    this.memoryTracker.currentUsage = performance.memory.usedJSHeapSize;
+                    this.memoryTracker.maxUsage = Math.max(this.memoryTracker.maxUsage, this.memoryTracker.currentUsage);
+                    this.metrics.memoryUsage = this.memoryTracker.currentUsage;
+                }
+            },
+
+            /**
+             * Perform memory cleanup when usage is high
+             */
+            performMemoryCleanup() {
+                console.log('🧹 Performing memory cleanup due to high usage');
+                
+                // Clean up old cached assets (keep only recent high-priority ones)
+                const now = Date.now();
+                const maxAge = 10 * 60 * 1000; // 10 minutes
+                
+                for (const [key, asset] of this.assetQueue.cached.entries()) {
+                    if (now - asset.timestamp > maxAge && asset.priority !== 'high') {
+                        this.assetQueue.cached.delete(key);
+                    }
+                }
+                
+                // Clean up object URLs
+                for (const url of this.memoryTracker.objectUrls) {
+                    try {
+                        URL.revokeObjectURL(url);
+                        this.memoryTracker.objectUrls.delete(url);
+                    } catch (error) {
+                        // Ignore cleanup errors
+                    }
+                }
+                
+                this.memoryTracker.lastCleanup = now;
+                console.log('✅ Memory cleanup completed');
+            },
+
+            /**
+             * Get comprehensive performance metrics
+             */
+            getPerformanceMetrics() {
+                this.updateMemoryMetrics();
+                
+                const cacheTotal = this.assetQueue.cached.size + this.assetQueue.failed.size;
+                const cacheHitRate = cacheTotal > 0 ? (this.assetQueue.cached.size / cacheTotal * 100).toFixed(2) : '0';
+                
+                return {
+                    connection: { ...this.connection },
+                    config: { ...this.config },
+                    metrics: {
+                        ...this.metrics,
+                        cacheHitRate: cacheHitRate + '%',
+                        memoryUsageMB: (this.metrics.memoryUsage / (1024 * 1024)).toFixed(2),
+                        averageLoadTime: this.metrics.averageAssetLoadTime.toFixed(2) + 'ms'
+                    },
+                    cache: {
+                        totalCached: this.assetQueue.cached.size,
+                        failedAssets: this.assetQueue.failed.size,
+                        currentlyLoading: this.assetQueue.loading.size
+                    }
+                };
+            }
+        };
+
+        // ===================================================================
+        // ENHANCED LOADING STATES & PERFORMANCE DASHBOARD
+        // ===================================================================
+        
+        /**
+         * Enhanced loading state management with progressive indicators
+         */
+        const loadingEnhancer = {
+            loadingStartTime: null,
+            progressInterval: null,
+            
+            /**
+             * Show enhanced loading with progressive indicator
+             */
+            showEnhancedLoading() {
+                this.loadingStartTime = performance.now();
+                const loadingState = document.getElementById('loadingState');
+                const progressBar = document.getElementById('loadingProgressBar');
+                const connectionInfo = document.getElementById('connectionInfo');
+                const loadingTime = document.getElementById('loadingTime');
+                
+                if (!loadingState) return;
+                
+                // Update connection indicator
+                this.updateConnectionDisplay();
+                
+                // Start progress animation
+                this.startProgressAnimation();
+                
+                // Update loading time display
+                this.updateLoadingTime();
+                
+                loadingState.style.display = 'flex';
+            },
+            
+            /**
+             * Update connection display with current status
+             */
+            updateConnectionDisplay() {
+                const connectionInfo = document.getElementById('connectionInfo');
+                if (!connectionInfo) return;
+                
+                const indicator = connectionInfo.querySelector('.connection-indicator');
+                const connection = performanceOptimizer.connection;
+                
+                // Update indicator class
+                indicator.className = `connection-indicator connection-${connection.speed}`;
+                
+                // Update text
+                const speedText = connection.speed.charAt(0).toUpperCase() + connection.speed.slice(1);
+                const typeText = connection.effectiveType || connection.type || 'Unknown';
+                
+                connectionInfo.innerHTML = `
+                    <span class="connection-indicator connection-${connection.speed}"></span>
+                    ${speedText} (${typeText})
+                `;
+            },
+            
+            /**
+             * Start progress bar animation
+             */
+            startProgressAnimation() {
+                const progressBar = document.getElementById('loadingProgressBar');
+                if (!progressBar) return;
+                
+                let progress = 0;
+                this.progressInterval = setInterval(() => {
+                    progress += Math.random() * 15;
+                    if (progress > 90) progress = 90; // Don't complete until actually done
+                    
+                    progressBar.style.width = progress + '%';
+                }, 200);
+            },
+            
+            /**
+             * Update loading time display
+             */
+            updateLoadingTime() {
+                const loadingTime = document.getElementById('loadingTime');
+                if (!loadingTime || !this.loadingStartTime) return;
+                
+                const elapsed = ((performance.now() - this.loadingStartTime) / 1000).toFixed(1);
+                const target = (performanceOptimizer.config.targetLoadTime / 1000).toFixed(1);
+                
+                loadingTime.textContent = `${elapsed}s / ${target}s target`;
+                
+                // Color code based on performance
+                if (elapsed > 2.0) {
+                    loadingTime.style.color = 'var(--color-error)';
+                } else if (elapsed > 1.0) {
+                    loadingTime.style.color = 'var(--color-warning)';
+                } else {
+                    loadingTime.style.color = 'var(--color-success)';
+                }
+                
+                setTimeout(() => this.updateLoadingTime(), 100);
+            },
+            
+            /**
+             * Complete loading with final animation
+             */
+            completeLoading() {
+                const progressBar = document.getElementById('loadingProgressBar');
+                const loadingTime = document.getElementById('loadingTime');
+                
+                if (progressBar) {
+                    progressBar.style.width = '100%';
+                }
+                
+                if (this.progressInterval) {
+                    clearInterval(this.progressInterval);
+                }
+                
+                if (loadingTime && this.loadingStartTime) {
+                    const totalTime = ((performance.now() - this.loadingStartTime) / 1000).toFixed(1);
+                    loadingTime.textContent = `Completed in ${totalTime}s`;
+                    loadingTime.style.color = totalTime <= 1.0 ? 'var(--color-success)' : 'var(--color-warning)';
+                }
+                
+                // Fade out loading after brief delay
+                setTimeout(() => {
+                    const loadingState = document.getElementById('loadingState');
+                    if (loadingState) {
+                        loadingState.style.display = 'none';
+                    }
+                }, 1000);
+            }
+        };
+
+        /**
+         * Performance Dashboard Management
+         */
+        const performanceDashboard = {
+            isVisible: false,
+            updateInterval: null,
+            
+            /**
+             * Toggle dashboard visibility
+             */
+            toggle() {
+                this.isVisible = !this.isVisible;
+                const dashboard = document.getElementById('performanceDashboard');
+                
+                if (dashboard) {
+                    dashboard.classList.toggle('active', this.isVisible);
+                    
+                    if (this.isVisible) {
+                        this.startUpdates();
+                        console.log('📊 Performance Dashboard activated');
+                    } else {
+                        this.stopUpdates();
+                        console.log('📊 Performance Dashboard deactivated');
+                    }
+                }
+            },
+            
+            /**
+             * Start real-time updates
+             */
+            startUpdates() {
+                this.updateMetrics();
+                this.updateInterval = setInterval(() => {
+                    this.updateMetrics();
+                }, 1000);
+            },
+            
+            /**
+             * Stop updates
+             */
+            stopUpdates() {
+                if (this.updateInterval) {
+                    clearInterval(this.updateInterval);
+                    this.updateInterval = null;
+                }
+            },
+            
+            /**
+             * Update all performance metrics in dashboard
+             */
+            updateMetrics() {
+                const metrics = performanceOptimizer.getPerformanceMetrics();
+                
+                // Connection status
+                const perfConnection = document.getElementById('perfConnection');
+                if (perfConnection) {
+                    perfConnection.textContent = `${metrics.connection.speed} (${metrics.connection.effectiveType})`;
+                    perfConnection.className = `perf-${this.getConnectionClass(metrics.connection.speed)}`;
+                }
+                
+                // Average load time
+                const perfLoadTime = document.getElementById('perfLoadTime');
+                if (perfLoadTime) {
+                    const avgTime = parseFloat(metrics.metrics.averageLoadTime);
+                    perfLoadTime.textContent = metrics.metrics.averageLoadTime;
+                    perfLoadTime.className = `perf-${this.getPerformanceClass(avgTime, 1000)}`;
+                }
+                
+                // Cache hit rate
+                const perfCacheRate = document.getElementById('perfCacheRate');
+                if (perfCacheRate) {
+                    const hitRate = parseFloat(metrics.metrics.cacheHitRate);
+                    perfCacheRate.textContent = metrics.metrics.cacheHitRate;
+                    perfCacheRate.className = `perf-${this.getCacheClass(hitRate)}`;
+                }
+                
+                // Memory usage
+                const perfMemory = document.getElementById('perfMemory');
+                if (perfMemory) {
+                    const memoryMB = parseFloat(metrics.metrics.memoryUsageMB);
+                    perfMemory.textContent = metrics.metrics.memoryUsageMB + 'MB';
+                    perfMemory.className = `perf-${this.getMemoryClass(memoryMB)}`;
+                }
+                
+                // Failed requests
+                const perfFailed = document.getElementById('perfFailed');
+                if (perfFailed) {
+                    perfFailed.textContent = metrics.metrics.failedRequests;
+                    perfFailed.className = `perf-${metrics.metrics.failedRequests > 5 ? 'error' : 'good'}`;
+                }
+                
+                // Preloaded assets
+                const perfPreloaded = document.getElementById('perfPreloaded');
+                if (perfPreloaded) {
+                    perfPreloaded.textContent = metrics.cache.totalCached;
+                    perfPreloaded.className = 'perf-good';
+                }
+            },
+            
+            /**
+             * Get CSS class for connection quality
+             */
+            getConnectionClass(speed) {
+                switch (speed) {
+                    case 'fast': return 'good';
+                    case 'medium': return 'warning';
+                    case 'slow': return 'error';
+                    default: return 'warning';
+                }
+            },
+            
+            /**
+             * Get CSS class for performance metrics
+             */
+            getPerformanceClass(value, threshold) {
+                if (value < threshold * 0.5) return 'good';
+                if (value < threshold) return 'warning';
+                return 'error';
+            },
+            
+            /**
+             * Get CSS class for cache performance
+             */
+            getCacheClass(hitRate) {
+                if (hitRate >= 80) return 'good';
+                if (hitRate >= 60) return 'warning';
+                return 'error';
+            },
+            
+            /**
+             * Get CSS class for memory usage
+             */
+            getMemoryClass(memoryMB) {
+                if (memoryMB < 30) return 'good';
+                if (memoryMB < 45) return 'warning';
+                return 'error';
+            }
+        };
+
+        // Add keyboard shortcut for performance dashboard (Ctrl+Shift+P)
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key === 'P') {
+                e.preventDefault();
+                performanceDashboard.toggle();
+            }
+        });
+        
+        function loadActualLessonData() {
+            try {
+                console.log('Loading lesson:', currentState.lessonId);
+                let lessonData = null;
+                let source = null;
+                
+                // First, try to find lesson in student lessons (for students accessing shared lessons)
+                const studentLessons = JSON.parse(localStorage.getItem('studentLessons') || '[]');
+                lessonData = studentLessons.find(lesson => lesson.id === currentState.lessonId);
+                if (lessonData) {
+                    source = 'studentLessons';
+                    console.log('✅ Found lesson in student lessons:', lessonData.title);
+                }
+                
+                // If not found, try published lessons (for direct teacher access)
+                if (!lessonData) {
+                    const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                    lessonData = publishedLessons[currentState.lessonId];
+                    if (lessonData) {
+                        source = 'publishedLessons';
+                        console.log('✅ Found lesson in published lessons:', lessonData.title);
+                    }
+                }
+                
+                // Fallback to test data for development
+                if (!lessonData) {
+                    console.warn('⚠️ No lesson found, falling back to test data');
+                    lessonData = TEST_LESSON_DATA;
+                    source = 'testData';
+                }
+                
+                // Extract day data - handle both schedule format and direct days format
+                let dayData = null;
+                
+                if (lessonData.schedule && lessonData.schedule[currentState.dayNumber]) {
+                    // Published lesson format with schedule (newWords + reviewWords)
+                    const scheduleDay = lessonData.schedule[currentState.dayNumber];
+                    const allWords = [];
+                    
+                    // Add new words with status 'new'
+                    if (scheduleDay.newWords) {
+                        scheduleDay.newWords.forEach(word => {
+                            allWords.push({ ...word, status: 'new' });
+                        });
+                    }
+                    
+                    // Add review words with status 'review'
+                    if (scheduleDay.reviewWords) {
+                        scheduleDay.reviewWords.forEach(word => {
+                            allWords.push({ ...word, status: 'review' });
+                        });
+                    }
+                    
+                    dayData = { words: allWords };
+                    console.log('📅 Using schedule format for day', currentState.dayNumber, '- found', allWords.length, 'words');
+                } else if (lessonData.days && lessonData.days[currentState.dayNumber]) {
+                    // Legacy days format (if any)
+                    dayData = lessonData.days[currentState.dayNumber];
+                    console.log('📅 Using days format for day', currentState.dayNumber);
+                } else {
+                    console.error('❌ Day', currentState.dayNumber, 'not found in lesson data');
+                    console.log('Available schedule days:', lessonData.schedule ? Object.keys(lessonData.schedule) : 'none');
+                    showError(`Day ${currentState.dayNumber} not available for this lesson.`);
+                    return;
+                }
+                
+                if (!dayData.words || dayData.words.length === 0) {
+                    console.error('❌ No words found for day', currentState.dayNumber);
+                    showError(`No words scheduled for day ${currentState.dayNumber}.`);
+                    return;
+                }
+                
+                // Transform words to expected format if needed - PRESERVE ACTIVITIES
+                currentState.words = dayData.words.map(word => {
+                    // Handle different word formats
+                    if (typeof word === 'string') {
+                        return {
+                            id: word,
+                            word: word,
+                            phonics: word.toLowerCase(),
+                            status: 'new',
+                            activities: ['vocabulary'] // Default activity for string words
+                        };
+                    } else if (word.text) {
+                        // Student lesson format
+                        return {
+                            id: word.text,
+                            word: word.text,
+                            phonics: word.phonics || word.text.toLowerCase(),
+                            status: word.status || 'new',
+                            activities: word.activities || ['vocabulary'] // Preserve or default
+                        };
+                    } else {
+                        // Already in correct format - PRESERVE ACTIVITIES
+                        return {
+                            id: word.id || word.word,
+                            word: word.word,
+                            phonics: word.phonics || word.word.toLowerCase(),
+                            status: word.status || 'new',
+                            activities: word.activities || ['vocabulary'] // Preserve or default
+                        };
+                    }
+                });
+                
+                console.log('✅ Loaded', currentState.words.length, 'words from', source);
+                console.log('📚 Words:', currentState.words.map(w => w.word).join(', '));
+                
+                generateActivityFlow();
+                loadProgress();
+                startActivities();
+                
+            } catch (error) {
+                console.error('❌ Error loading lesson data:', error);
+                showError('Failed to load lesson data. Please try again.');
+            }
         }
 
         function generateActivityFlow() {
             const activities = [];
             
-('📚 Words available:', currentState.words);
+            console.log('📚 Words available:', currentState.words);
             
-            // First: NEW words (V → P → S)
+            // First: NEW words - only activities assigned by teacher
             const newWords = currentState.words.filter(word => word.status === 'new');
-('🆕 NEW words:', newWords);
+            console.log('🆕 NEW words:', newWords);
             
             newWords.forEach(word => {
-                ACTIVITY_ORDER.new.forEach(activityType => {
+                // Use teacher's activity assignments, fallback to vocabulary if none specified
+                const assignedActivities = word.activities && word.activities.length > 0 
+                    ? word.activities 
+                    : ['vocabulary'];
+                
+                console.log(`📝 Word "${word.word}" assigned activities:`, assignedActivities);
+                
+                // Create activities only for teacher-assigned types
+                assignedActivities.forEach(activityType => {
                     const activity = {
                         word: word,
                         type: activityType,
@@ -758,12 +1851,20 @@
                 });
             });
 
-            // Then: REVIEW words (V → P → S)
+            // Then: REVIEW words - only activities assigned by teacher
             const reviewWords = currentState.words.filter(word => word.status === 'review');
-('🔄 REVIEW words:', reviewWords);
+            console.log('🔄 REVIEW words:', reviewWords);
             
             reviewWords.forEach(word => {
-                ACTIVITY_ORDER.review.forEach(activityType => {
+                // Use teacher's activity assignments, fallback to vocabulary if none specified
+                const assignedActivities = word.activities && word.activities.length > 0 
+                    ? word.activities 
+                    : ['vocabulary'];
+                
+                console.log(`📝 Word "${word.word}" assigned activities:`, assignedActivities);
+                
+                // Create activities only for teacher-assigned types
+                assignedActivities.forEach(activityType => {
                     const activity = {
                         word: word,
                         type: activityType,
@@ -783,11 +1884,15 @@
             currentState.progress = {};
         }
 
-        function startActivities() {
+        async function startActivities() {
             if (currentState.activities.length === 0) {
                 showCompletion();
                 return;
             }
+            
+            // Start preloading assets for upcoming activities
+            console.log('🚀 Starting asset preloading optimization...');
+            await performanceOptimizer.preloadActivityAssets(currentState.activities, currentState.currentActivityIndex);
             
             updateProgressIndicator();
             renderCurrentActivity();
@@ -800,14 +1905,17 @@
             progressText.textContent = `Activity ${current} of ${total}`;
         }
 
-        function renderCurrentActivity() {
+        async function renderCurrentActivity() {
             if (currentState.currentActivityIndex >= currentState.activities.length) {
                 showCompletion();
                 return;
             }
 
             const activity = currentState.activities[currentState.currentActivityIndex];
-('🎮 Rendering activity:', activity);
+            console.log('🎮 Rendering activity:', activity);
+            
+            // Performance monitoring - start activity render timing
+            const renderStartTime = performance.now();
             
             // Hide loading state if it exists (only on first load)
             const loadingState = document.getElementById('loadingState');
@@ -815,19 +1923,24 @@
                 loadingState.style.display = 'none';
             }
             
+            // Background preload next activities while rendering current
+            setTimeout(() => {
+                performanceOptimizer.preloadActivityAssets(currentState.activities, currentState.currentActivityIndex);
+            }, 100);
+            
             switch (activity.type) {
                 case 'vocabulary':
                     if (activity.status === 'new') {
-                        renderVocabularyActivity(activity);
+                        await renderVocabularyActivity(activity);
                     } else {
-                        renderMCQActivity(activity);
+                        await renderMCQActivity(activity);
                     }
                     break;
                 case 'phonics':
                     if (activity.status === 'new') {
-                        renderPhonicsActivity(activity);
+                        await renderPhonicsActivity(activity);
                     } else {
-                        renderPhonicsAssembly(activity);
+                        await renderPhonicsAssembly(activity);
                     }
                     break;
                 case 'spelling':
@@ -840,8 +1953,10 @@
             }
         }
 
-        function renderVocabularyActivity(activity) {
+        async function renderVocabularyActivity(activity) {
             const activityCard = document.getElementById('activityCard');
+            
+            // Initial render with loading state for image
             activityCard.innerHTML = `
                 <div class="activity-content">
                     <div class="activity-type">Vocabulary - Learning</div>
@@ -850,8 +1965,12 @@
                             <div class="flip-card" id="flipCard" tabindex="0" role="button" aria-label="Flip card to see word">
                                 <div class="card-face card-front">
                                     <div class="word-image">
-                                        <div class="placeholder-image">📷</div>
-                                        <div class="image-caption">Image of: ${activity.word.word}</div>
+                                        <div class="image-loading" id="imageLoading">
+                                            <span class="material-symbols-outlined" style="font-size: 3rem; color: var(--color-primary); animation: spin 2s linear infinite;">hourglass_empty</span>
+                                            <div style="font-size: var(--font-size-sm); color: var(--color-gray-600); margin-top: var(--space-2);">Loading image...</div>
+                                        </div>
+                                        <img id="wordImage" style="display: none; max-width: 100%; max-height: 150px; border-radius: var(--border-radius-md);" alt="Image of: ${activity.word.word}" />
+                                        <div class="image-caption" id="imageCaption" style="display: none;">Image of: ${activity.word.word}</div>
                                     </div>
                                 </div>
                                 <div class="card-face card-back">
@@ -859,7 +1978,7 @@
                                         <div class="word-text">${activity.word.word}</div>
                                         <button class="audio-button" id="audioBtn" aria-label="Play word pronunciation">
                                             <span class="material-symbols-outlined">volume_up</span>
-                                            Play Audio
+                                            <span id="audioButtonText">Play Audio</span>
                                         </button>
                                     </div>
                                 </div>
@@ -874,11 +1993,79 @@
                 </div>
             `;
             
+            // Load real image using Performance-Optimized AssetService
+            try {
+                const assetLoadStart = performance.now();
+                console.log('🖼️ Loading optimized image for word:', activity.word.word);
+                
+                // Use performance optimizer to get cached or optimized asset
+                const imageUrl = await performanceOptimizer.getOptimizedAssetUrl(activity.word.word, 'image');
+                
+                const imageLoading = document.getElementById('imageLoading');
+                const wordImage = document.getElementById('wordImage');
+                const imageCaption = document.getElementById('imageCaption');
+                
+                if (imageUrl && wordImage) {
+                    // Add performance monitoring
+                    const imageStartTime = performance.now();
+                    
+                    wordImage.src = imageUrl;
+                    wordImage.onload = () => {
+                        const imageLoadTime = performance.now() - imageStartTime;
+                        const totalLoadTime = performance.now() - assetLoadStart;
+                        
+                        imageLoading.style.display = 'none';
+                        wordImage.style.display = 'block';
+                        imageCaption.style.display = 'block';
+                        
+                        console.log(`✅ Image loaded for '${activity.word.word}' in ${imageLoadTime.toFixed(2)}ms (total: ${totalLoadTime.toFixed(2)}ms)`);
+                        
+                        // Update performance metrics
+                        performanceOptimizer.metrics.loadingTimes.push(totalLoadTime);
+                        performanceOptimizer.metrics.averageAssetLoadTime = 
+                            performanceOptimizer.metrics.loadingTimes.reduce((sum, time) => sum + time, 0) / 
+                            performanceOptimizer.metrics.loadingTimes.length;
+                    };
+                    
+                    wordImage.onerror = () => {
+                        const loadTime = performance.now() - assetLoadStart;
+                        console.warn(`❌ Image failed for '${activity.word.word}' after ${loadTime.toFixed(2)}ms`);
+                        
+                        performanceOptimizer.metrics.failedRequests++;
+                        imageLoading.innerHTML = `
+                            <div class="placeholder-image">📷</div>
+                            <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                        `;
+                        imageCaption.style.display = 'block';
+                    };
+                    
+                    // Set timeout based on connection speed
+                    const timeout = performanceOptimizer.getTimeoutForPriority('high');
+                    setTimeout(() => {
+                        if (wordImage.style.display === 'none') {
+                            console.warn(`⏰ Image timeout for '${activity.word.word}' after ${timeout}ms`);
+                            wordImage.onerror();
+                        }
+                    }, timeout);
+                }
+            } catch (error) {
+                console.error('❌ Error loading optimized vocabulary image:', error);
+                const imageLoading = document.getElementById('imageLoading');
+                if (imageLoading) {
+                    imageLoading.innerHTML = `
+                        <div class="placeholder-image">📷</div>
+                        <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                    `;
+                    document.getElementById('imageCaption').style.display = 'block';
+                }
+                performanceOptimizer.metrics.failedRequests++;
+            }
+            
             setupVocabularyFlipCard();
             setupActivityActions();
         }
 
-        function renderMCQActivity(activity) {
+        async function renderMCQActivity(activity) {
             // Generate 4 options including correct answer
             const correctAnswer = activity.word.word;
             const allWords = currentState.words.map(w => w.word);
@@ -897,15 +2084,19 @@
             const finalIncorrectOptions = incorrectOptions.slice(0, 3);
             const options = [correctAnswer, ...finalIncorrectOptions].sort(() => Math.random() - 0.5);
             
-('📝 MCQ Options generated:', options.length, 'options -', options);
+            console.log('📝 MCQ Options generated:', options.length, 'options -', options);
             
             const activityCard = document.getElementById('activityCard');
             activityCard.innerHTML = `
                 <div class="activity-type">Vocabulary Review</div>
                 <div class="activity-content">
                     <div class="word-image" style="margin-bottom: var(--space-6); display: flex; flex-direction: column; align-items: center;">
-                        <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
-                        <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                        <div class="image-loading" id="mcqImageLoading">
+                            <span class="material-symbols-outlined" style="font-size: 3rem; color: var(--color-primary); animation: spin 2s linear infinite;">hourglass_empty</span>
+                            <div style="font-size: var(--font-size-sm); color: var(--color-gray-600); margin-top: var(--space-2);">Loading image...</div>
+                        </div>
+                        <img id="mcqWordImage" style="display: none; max-width: 100%; max-height: 150px; border-radius: var(--border-radius-md);" alt="Image of: ${activity.word.word}" />
+                        <div class="image-caption" id="mcqImageCaption" style="display: none; font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
                             Image of: ${activity.word.word}
                         </div>
                     </div>
@@ -923,15 +2114,94 @@
                 </div>
             `;
             
+            // Load real image using AssetService
+            try {
+                const wordData = assetService.getWordWithAssets(activity.word.word);
+                if (wordData) {
+                    console.log('Loading MCQ image for word:', activity.word.word);
+                    const imageUrl = await wordData.getImageWithFallback();
+                    
+                    const imageLoading = document.getElementById('mcqImageLoading');
+                    const wordImage = document.getElementById('mcqWordImage');
+                    const imageCaption = document.getElementById('mcqImageCaption');
+                    
+                    if (imageUrl && wordImage) {
+                        wordImage.src = imageUrl;
+                        wordImage.onload = () => {
+                            imageLoading.style.display = 'none';
+                            wordImage.style.display = 'block';
+                            imageCaption.style.display = 'block';
+                            console.log('Successfully loaded MCQ image for:', activity.word.word);
+                        };
+                        wordImage.onerror = () => {
+                            imageLoading.innerHTML = `
+                                <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                                <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                            `;
+                            imageCaption.style.display = 'block';
+                            console.warn('Failed to load MCQ image for:', activity.word.word);
+                        };
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading MCQ image:', error);
+                const imageLoading = document.getElementById('mcqImageLoading');
+                if (imageLoading) {
+                    imageLoading.innerHTML = `
+                        <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                        <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                    `;
+                    document.getElementById('mcqImageCaption').style.display = 'block';
+                }
+            }
+            
             setupMCQOptions();
             setupActivityActions();
         }
 
-        function renderPhonicsActivity(activity) {
+        async function renderPhonicsActivity(activity) {
             const activityCard = document.getElementById('activityCard');
+            
+            // Get real phonics analysis from AssetService
+            let phonicsAnalysis;
+            try {
+                phonicsAnalysis = assetService.getPhonicsChunks(activity.word.word);
+                console.log('🔤 Phonics analysis for', activity.word.word, ':', phonicsAnalysis);
+                
+                // Update activity with real phonics data
+                activity.word.phonics = phonicsAnalysis.chunks_found.map(chunk => chunk.chunk);
+                activity.word.phonicsAnalysis = phonicsAnalysis;
+                
+                // Fallback to syllable-based splitting if no chunks found
+                if (activity.word.phonics.length === 0) {
+                    console.warn('⚠️ No phonics chunks found for', activity.word.word, 'using syllable fallback');
+                    activity.word.phonics = activity.word.word.split(/(?=[aeiou])/i).filter(chunk => chunk.length > 0);
+                    if (activity.word.phonics.length === 0) {
+                        activity.word.phonics = [activity.word.word]; // Ultimate fallback
+                    }
+                }
+                
+            } catch (error) {
+                console.error('❌ Error getting phonics analysis:', error);
+                // Fallback to existing phonics data or create simple split
+                if (!activity.word.phonics) {
+                    activity.word.phonics = activity.word.word.split(/(?=[aeiou])/i).filter(chunk => chunk.length > 0);
+                    if (activity.word.phonics.length === 0) {
+                        activity.word.phonics = [activity.word.word];
+                    }
+                }
+            }
+            
             activityCard.innerHTML = `
                 <div class="activity-content">
                     <div class="activity-type">Phonics - Learning</div>
+                    
+                    <!-- Loading state for phonics analysis -->
+                    <div class="phonics-loading" id="phonicsLoading" style="text-align: center; padding: var(--space-4); display: none;">
+                        <div style="color: var(--color-gray-500); font-size: var(--font-size-sm);">
+                            Analyzing phonics patterns...
+                        </div>
+                    </div>
                     
                     <!-- Activity 1: Chunk Learning -->
                     <div class="chunk-learning-section" id="chunkLearningSection">
@@ -954,6 +2224,20 @@
                                 <div class="chunk">${chunk}</div>
                             `).join('')}
                         </div>
+                        ${phonicsAnalysis && phonicsAnalysis.chunks_found.length > 0 ? `
+                            <div class="phonics-patterns" style="text-align: center; margin-top: var(--space-4); padding: var(--space-3); background: var(--color-gray-50); border-radius: var(--border-radius-md);">
+                                <div class="patterns-title" style="font-size: var(--font-size-sm); color: var(--color-gray-600); margin-bottom: var(--space-2);">
+                                    Phonics patterns:
+                                </div>
+                                <div class="pattern-chips" style="display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center;">
+                                    ${phonicsAnalysis.chunks_found.map(chunk => `
+                                        <span class="pattern-chip" style="background: var(--color-blue-100); color: var(--color-blue-700); padding: 2px var(--space-2); border-radius: var(--border-radius-sm); font-size: var(--font-size-xs);">
+                                            ${chunk.type}: ${chunk.chunk}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
                         <div class="related-words-section" style="margin-top: var(--space-6);">
                             <div class="related-words-title" style="text-align: center; margin-bottom: var(--space-3); font-family: var(--font-family-body); font-size: var(--font-size-md); color: var(--color-gray-600);">
                                 Other words with these sounds:
@@ -999,34 +2283,34 @@
             setupActivityActions();
         }
 
-        function renderPhonicsAssembly(activity) {
+        async function renderPhonicsAssembly(activity) {
             const activityCard = document.getElementById('activityCard');
             
-            // Add distractor chunks - use chunks from other words in the lesson
-            const correctChunks = activity.word.phonics;
-            const distractorChunks = [];
-            
-            // Get chunks from other words as distractors
-            currentState.words.forEach(word => {
-                if (word.id !== activity.word.id) {
-                    word.phonics.forEach(chunk => {
-                        if (!correctChunks.includes(chunk) && !distractorChunks.includes(chunk)) {
-                            distractorChunks.push(chunk);
+            // Ensure we have real phonics data for the activity
+            if (!activity.word.phonics || !activity.word.phonicsAnalysis) {
+                try {
+                    const phonicsAnalysis = assetService.getPhonicsChunks(activity.word.word);
+                    activity.word.phonics = phonicsAnalysis.chunks_found.map(chunk => chunk.chunk);
+                    activity.word.phonicsAnalysis = phonicsAnalysis;
+                    
+                    // Fallback if no chunks found
+                    if (activity.word.phonics.length === 0) {
+                        activity.word.phonics = activity.word.word.split(/(?=[aeiou])/i).filter(chunk => chunk.length > 0);
+                        if (activity.word.phonics.length === 0) {
+                            activity.word.phonics = [activity.word.word];
                         }
-                    });
+                    }
+                } catch (error) {
+                    console.error('❌ Error getting phonics for assembly:', error);
+                    // Use fallback phonics if available
+                    if (!activity.word.phonics) {
+                        activity.word.phonics = [activity.word.word];
+                    }
                 }
-            });
+            }
             
-            // Add a few more common distractors
-            const commonDistractors = ['ing', 'ed', 'er', 'ly', 'un', 're'];
-            commonDistractors.forEach(distractor => {
-                if (!correctChunks.includes(distractor) && !distractorChunks.includes(distractor)) {
-                    distractorChunks.push(distractor);
-                }
-            });
-            
-            // Combine correct chunks with 2-3 distractors
-            const allChunks = [...correctChunks, ...distractorChunks.slice(0, 3)].sort(() => Math.random() - 0.5);
+            const correctChunks = activity.word.phonics;
+            console.log('🔄 Phonics Assembly for:', activity.word.word, 'chunks:', correctChunks);
             
             activityCard.innerHTML = `
                 <div class="activity-content">
@@ -1059,8 +2343,11 @@
             setupActivityActions();
         }
 
-        function renderSpellingActivity(activity) {
+        async function renderSpellingActivity(activity) {
             const letters = activity.word.word.split('');
+            
+            // Get word data with real assets
+            const wordData = assetService.getWordWithAssets(activity.word.word);
             
             const activityCard = document.getElementById('activityCard');
             activityCard.innerHTML = `
@@ -1073,10 +2360,18 @@
                                 <div class="flip-card" id="spellingFlipCard" tabindex="0" role="button" aria-label="Flip card to see word">
                                     <div class="card-face card-front">
                                         <div class="word-image">
-                                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
-                                            <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                                            <div id="spellingImageLoading" style="display: flex; align-items: center; justify-content: center; min-height: 160px;">
+                                                <div class="loading-spinner" style="font-size: 2rem;">⏳</div>
+                                                <div style="margin-left: var(--space-2); font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                                                    Loading image...
+                                                </div>
+                                            </div>
+                                            <div class="image-caption" id="spellingImageCaption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center; display: none;">
                                                 Image of: ${activity.word.word}
                                             </div>
+                                        </div>
+                                        <div class="play-button-overlay" id="spellingPlayButton" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.7); color: white; border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.5rem;">
+                                            ▶
                                         </div>
                                     </div>
                                     <div class="card-face card-back">
@@ -1087,7 +2382,7 @@
                                 </div>
                             </div>
                             <div class="flip-instruction" style="text-align: center; margin-top: var(--space-3); font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600);">
-                                Click the card to see the word
+                                Click the play button to hear the word, then flip the card
                             </div>
                         </div>
                         
@@ -1123,17 +2418,21 @@
                         </div>
                     </div>
                     <div class="activity-actions">
-                        <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Flip the card first</button>
+                        <button class="btn btn-secondary btn-lg" id="continueBtn" disabled>Play the audio first</button>
                     </div>
                 </div>
             `;
             
+            await setupSpellingAssets(activity.word.word, 'learning');
             setupSpellingLearningSequence();
             setupActivityActions();
         }
 
-        function renderSpellingAssembly(activity) {
+        async function renderSpellingAssembly(activity) {
             const letters = activity.word.word.split('');
+            
+            // Get word data with real assets
+            const wordData = assetService.getWordWithAssets(activity.word.word);
             
             // Add distractor letters - common letters that could confuse
             const distractorLetters = ['b', 'p', 'd', 'q', 'm', 'n', 'w', 'v', 'f', 'ph', 'th', 'ch', 'sh'];
@@ -1156,8 +2455,13 @@
                     <div class="activity-type">Spelling Review</div>
                     <div class="activity-content">
                         <div class="word-image-section" style="text-align: center; margin-bottom: var(--space-6);">
-                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8; cursor: pointer;" id="spellingImage">📷</div>
-                            <div class="image-caption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center;">
+                            <div id="spellingReviewImageLoading" style="display: flex; align-items: center; justify-content: center; min-height: 160px; cursor: pointer;">
+                                <div class="loading-spinner" style="font-size: 2rem;">⏳</div>
+                                <div style="margin-left: var(--space-2); font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600);">
+                                    Loading image...
+                                </div>
+                            </div>
+                            <div class="image-caption" id="spellingReviewImageCaption" style="font-family: var(--font-family-body); font-size: var(--font-size-sm); color: var(--color-gray-600); text-align: center; display: none;">
                                 Click image to hear the word
                             </div>
                         </div>
@@ -1180,8 +2484,101 @@
                 </div>
             `;
             
+            await setupSpellingAssets(activity.word.word, 'review');
             setupSpellingTyping();
             setupActivityActions();
+        }
+
+        // Asset setup functions
+        async function setupSpellingAssets(word, mode) {
+            try {
+                const wordData = assetService.getWordWithAssets(word);
+                if (!wordData) {
+                    console.error('Word data not found for:', word);
+                    return;
+                }
+
+                // Load real image with fallback
+                const imageUrl = await wordData.getImageWithFallback();
+                
+                if (mode === 'learning') {
+                    const imageLoading = document.getElementById('spellingImageLoading');
+                    const imageCaption = document.getElementById('spellingImageCaption');
+                    
+                    if (imageLoading && imageUrl) {
+                        const wordImage = document.createElement('img');
+                        wordImage.src = imageUrl;
+                        wordImage.alt = `Image of ${word}`;
+                        wordImage.style.cssText = 'max-width: 200px; max-height: 160px; object-fit: contain; border-radius: var(--border-radius-md);';
+                        
+                        wordImage.onload = () => {
+                            imageLoading.innerHTML = '';
+                            imageLoading.appendChild(wordImage);
+                            imageCaption.style.display = 'block';
+                            console.log('Spelling learning image loaded for:', word);
+                        };
+                        
+                        wordImage.onerror = () => {
+                            imageLoading.innerHTML = `
+                                <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                                <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                            `;
+                            imageCaption.style.display = 'block';
+                        };
+                    }
+                } else if (mode === 'review') {
+                    const imageLoading = document.getElementById('spellingReviewImageLoading');
+                    const imageCaption = document.getElementById('spellingReviewImageCaption');
+                    
+                    if (imageLoading && imageUrl) {
+                        const wordImage = document.createElement('img');
+                        wordImage.src = imageUrl;
+                        wordImage.alt = `Image of ${word}`;
+                        wordImage.style.cssText = 'max-width: 200px; max-height: 160px; object-fit: contain; border-radius: var(--border-radius-md); cursor: pointer;';
+                        wordImage.id = 'spellingImage';
+                        
+                        wordImage.onload = () => {
+                            imageLoading.innerHTML = '';
+                            imageLoading.appendChild(wordImage);
+                            imageCaption.style.display = 'block';
+                            console.log('Spelling review image loaded for:', word);
+                        };
+                        
+                        wordImage.onerror = () => {
+                            imageLoading.innerHTML = `
+                                <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8; cursor: pointer;" id="spellingImage">📷</div>
+                                <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                            `;
+                            imageCaption.style.display = 'block';
+                        };
+                    }
+                }
+            } catch (error) {
+                console.error('Error setting up spelling assets:', error);
+                
+                // Fallback to placeholders
+                if (mode === 'learning') {
+                    const imageLoading = document.getElementById('spellingImageLoading');
+                    const imageCaption = document.getElementById('spellingImageCaption');
+                    if (imageLoading) {
+                        imageLoading.innerHTML = `
+                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8;">📷</div>
+                            <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                        `;
+                        imageCaption.style.display = 'block';
+                    }
+                } else if (mode === 'review') {
+                    const imageLoading = document.getElementById('spellingReviewImageLoading');
+                    const imageCaption = document.getElementById('spellingReviewImageCaption');
+                    if (imageLoading) {
+                        imageLoading.innerHTML = `
+                            <div class="placeholder-image" style="font-size: 4rem; margin-bottom: var(--space-2); opacity: 0.8; cursor: pointer;" id="spellingImage">📷</div>
+                            <div style="font-size: var(--font-size-xs); color: var(--color-gray-500);">Image not available</div>
+                        `;
+                        imageCaption.style.display = 'block';
+                    }
+                }
+            }
         }
 
         // Interactive handlers
@@ -1189,13 +2586,40 @@
             const phonicsReviewTTS = document.getElementById('phonicsReviewTTS');
             
             if (phonicsReviewTTS) {
-                phonicsReviewTTS.addEventListener('click', () => {
-        ('🔊 Playing phonics review TTS (simulated)');
+                phonicsReviewTTS.addEventListener('click', async () => {
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    console.log('🔊 Playing phonics review TTS for:', activity.word.word);
                     
                     phonicsReviewTTS.classList.add('playing');
-                    setTimeout(() => {
+                    
+                    try {
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                
+                                audio.onended = () => {
+                                    phonicsReviewTTS.classList.remove('playing');
+                                    console.log('Phonics TTS completed for:', activity.word.word);
+                                };
+                                
+                                audio.onerror = () => {
+                                    phonicsReviewTTS.classList.remove('playing');
+                                    console.warn('Phonics TTS failed for:', activity.word.word);
+                                };
+                                
+                                await audio.play();
+                            } else {
+                                phonicsReviewTTS.classList.remove('playing');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error playing phonics TTS:', error);
                         phonicsReviewTTS.classList.remove('playing');
-                    }, 1500);
+                    }
                 });
             }
         }
@@ -1215,7 +2639,7 @@
             
             // TTS for phonics word card
             if (phonicsWordCard) {
-                phonicsWordCard.addEventListener('click', () => {
+                phonicsWordCard.addEventListener('click', async () => {
                     const activity = currentState.activities[currentState.currentActivityIndex];
                     
                     // Visual feedback
@@ -1223,53 +2647,135 @@
                     setTimeout(() => {
                         phonicsWordCard.style.transform = 'scale(1)';
                     }, 150);
+                    
+                    // Play real audio
+                    try {
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            console.log('🔊 Playing phonics word card TTS for:', activity.word.word);
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                await audio.play();
+                                console.log('Phonics word card TTS completed for:', activity.word.word);
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error playing phonics word card TTS:', error);
+                    }
                 });
             }
             
             // Activity 1: Populate related words that share chunks
             populateRelatedWords();
             
-            function populateRelatedWords() {
+            async function populateRelatedWords() {
                 const activity = currentState.activities[currentState.currentActivityIndex];
                 const targetChunks = activity.word.phonics;
+                const relatedWords = document.getElementById('relatedWords');
                 
-                // Find other words in lesson that share chunks
-                const relatedWordsFound = [];
-                currentState.words.forEach(word => {
-                    if (word.id !== activity.word.id) {
-                        const hasSharedChunk = word.phonics.some(chunk => targetChunks.includes(chunk));
-                        if (hasSharedChunk) {
-                            relatedWordsFound.push(word.word);
-                        }
-                    }
-                });
+                if (!relatedWords) return;
                 
-                // Add some common examples if we don't have enough
-                const commonRelatedWords = {
-                    'at': ['cat', 'bat', 'hat', 'rat'],
-                    'og': ['dog', 'log', 'frog', 'hog'],
-                    'c': ['cat', 'car', 'cup', 'can'],
-                    'd': ['dog', 'dig', 'dot', 'den'],
-                    'b': ['bird', 'bee', 'big', 'box']
-                };
+                // Show loading state
+                relatedWords.innerHTML = `
+                    <div style="text-align: center; color: var(--color-gray-500); font-size: var(--font-size-sm);">
+                        Finding related words...
+                    </div>
+                `;
                 
-                targetChunks.forEach(chunk => {
-                    if (commonRelatedWords[chunk]) {
-                        commonRelatedWords[chunk].forEach(word => {
-                            if (!relatedWordsFound.includes(word) && word !== activity.word.word) {
-                                relatedWordsFound.push(word);
+                const relatedWordsFound = new Set();
+                
+                try {
+                    // Search the database for words containing each chunk
+                    for (const chunk of targetChunks) {
+                        console.log('Searching for words containing chunk:', chunk);
+                        
+                        // Use AssetService to search for words containing this chunk
+                        const searchResults = assetService.searchWords(chunk, { limit: 10 });
+                        
+                        searchResults.forEach(wordData => {
+                            const word = wordData.word;
+                            if (word !== activity.word.word && !relatedWordsFound.has(word)) {
+                                // Verify this word actually contains the chunk by getting its phonics analysis
+                                try {
+                                    const phonicsAnalysis = assetService.getPhonicsChunks(word);
+                                    const wordChunks = phonicsAnalysis.chunks_found.map(c => c.chunk);
+                                    
+                                    // Check if word contains the target chunk
+                                    if (wordChunks.includes(chunk) || word.includes(chunk)) {
+                                        relatedWordsFound.add(word);
+                                    }
+                                } catch (error) {
+                                    // Fallback: if word contains the chunk as substring, include it
+                                    if (word.includes(chunk)) {
+                                        relatedWordsFound.add(word);
+                                    }
+                                }
                             }
                         });
                     }
-                });
+                    
+                    // Also check words in current lesson that share chunks
+                    currentState.words.forEach(word => {
+                        if (word.id !== activity.word.id && word.phonics) {
+                            const hasSharedChunk = word.phonics.some(chunk => targetChunks.includes(chunk));
+                            if (hasSharedChunk) {
+                                relatedWordsFound.add(word.word);
+                            }
+                        }
+                    });
+                    
+                } catch (error) {
+                    console.error('❌ Error searching for related words:', error);
+                }
                 
-                // Display related words (limit to 4-5)
-                const wordsToShow = relatedWordsFound.slice(0, 5);
-                relatedWords.innerHTML = wordsToShow.map(word => `
-                    <span style="display: inline-block; background-color: var(--color-gray-100); padding: var(--space-2) var(--space-3); margin: var(--space-1); border-radius: var(--border-radius-md); font-family: var(--font-family-body); font-size: var(--font-size-sm);">${word}</span>
-                `).join('');
+                // Convert to array and limit results
+                const wordsArray = Array.from(relatedWordsFound).slice(0, 6);
                 
-    ('🔗 Related words for', activity.word.word, ':', wordsToShow);
+                // If we don't have enough words, add some common examples as fallback
+                if (wordsArray.length < 3) {
+                    const fallbackWords = {
+                        'at': ['cat', 'bat', 'hat', 'rat', 'mat'],
+                        'og': ['dog', 'log', 'frog', 'hog'],
+                        'ing': ['ring', 'sing', 'king', 'wing'],
+                        'ck': ['duck', 'luck', 'rock', 'sock'],
+                        'ch': ['chip', 'chop', 'much', 'rich'],
+                        'sh': ['shop', 'ship', 'fish', 'wash'],
+                        'th': ['that', 'this', 'with', 'bath'],
+                        'ed': ['jumped', 'played', 'walked', 'wanted'],
+                        'er': ['better', 'water', 'after', 'other'],
+                        'ly': ['quickly', 'slowly', 'really', 'simply']
+                    };
+                    
+                    targetChunks.forEach(chunk => {
+                        if (fallbackWords[chunk]) {
+                            fallbackWords[chunk].forEach(word => {
+                                if (!wordsArray.includes(word) && word !== activity.word.word && wordsArray.length < 6) {
+                                    wordsArray.push(word);
+                                }
+                            });
+                        }
+                    });
+                }
+                
+                // Display related words
+                if (wordsArray.length > 0) {
+                    relatedWords.innerHTML = wordsArray.map(word => `
+                        <span class="related-word" style="display: inline-block; background-color: var(--color-gray-100); padding: var(--space-2) var(--space-3); margin: var(--space-1); border-radius: var(--border-radius-md); font-family: var(--font-family-body); font-size: var(--font-size-sm); cursor: pointer; transition: background-color 0.2s ease;" 
+                              onmouseover="this.style.backgroundColor='var(--color-blue-100)'" 
+                              onmouseout="this.style.backgroundColor='var(--color-gray-100)'">${word}</span>
+                    `).join('');
+                } else {
+                    relatedWords.innerHTML = `
+                        <div style="text-align: center; color: var(--color-gray-500); font-size: var(--font-size-sm); font-style: italic;">
+                            Practice more to discover related words!
+                        </div>
+                    `;
+                }
+                
+                console.log('🔗 Related words for', activity.word.word, 'with chunks', targetChunks, ':', wordsArray);
             }
             
             // Store reference to handle different behaviors
@@ -1277,7 +2783,7 @@
             window.startChunkAssembly = startChunkAssembly;
             
             function startChunkAssembly() {
-    ('🎯 Starting Activity 2: Chunk Assembly');
+                console.log('🎯 Starting Activity 2: Chunk Assembly');
                 currentStep = 2;
                 
                 // Hide chunk learning, show assembly
@@ -1293,54 +2799,154 @@
                 setupChunkAssemblyWithDistractors();
                 
                 // Setup TTS button
-                phonicsTTSBtn.addEventListener('click', () => {
-        ('🔊 Playing phonics TTS (simulated)');
+                phonicsTTSBtn.addEventListener('click', async () => {
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    console.log('🔊 Playing phonics TTS for:', activity.word.word);
                     
                     // Subtle visual feedback for TTS
                     phonicsTTSBtn.classList.add('playing');
                     
-                    setTimeout(() => {
+                    try {
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                
+                                audio.onended = () => {
+                                    phonicsTTSBtn.classList.remove('playing');
+                                    // Enable drag-drop after TTS
+                                    continueBtn.textContent = 'Build the word first';
+                                    enableDragDropForAssembly();
+                                    console.log('Phonics assembly TTS completed for:', activity.word.word);
+                                };
+                                
+                                audio.onerror = () => {
+                                    phonicsTTSBtn.classList.remove('playing');
+                                    continueBtn.textContent = 'Build the word first';
+                                    enableDragDropForAssembly();
+                                    console.warn('Phonics assembly TTS failed for:', activity.word.word);
+                                };
+                                
+                                await audio.play();
+                            } else {
+                                phonicsTTSBtn.classList.remove('playing');
+                                continueBtn.textContent = 'Build the word first';
+                                enableDragDropForAssembly();
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error playing phonics assembly TTS:', error);
                         phonicsTTSBtn.classList.remove('playing');
-                        
-                        // Enable drag-drop after TTS
                         continueBtn.textContent = 'Build the word first';
                         enableDragDropForAssembly();
-                    }, 1500);
+                    }
                 });
             }
             
-            function setupChunkAssemblyWithDistractors() {
+            async function setupChunkAssemblyWithDistractors() {
                 const activity = currentState.activities[currentState.currentActivityIndex];
                 const correctChunks = activity.word.phonics;
                 
-                // Add distractor chunks
-                const distractorChunks = [];
-                currentState.words.forEach(word => {
-                    if (word.id !== activity.word.id) {
-                        word.phonics.forEach(chunk => {
-                            if (!correctChunks.includes(chunk) && !distractorChunks.includes(chunk)) {
-                                distractorChunks.push(chunk);
+                console.log('🧩 Setting up chunk assembly for:', activity.word.word, 'with chunks:', correctChunks);
+                
+                // Generate intelligent distractors based on real phonics patterns
+                const distractorChunks = new Set();
+                
+                try {
+                    // Get phonics analysis for current word to understand patterns
+                    const phonicsAnalysis = activity.word.phonicsAnalysis || assetService.getPhonicsChunks(activity.word.word);
+                    
+                    // Add distractors from same phonics pattern types
+                    if (phonicsAnalysis && phonicsAnalysis.chunks_found.length > 0) {
+                        for (const chunkData of phonicsAnalysis.chunks_found) {
+                            const patternType = chunkData.type;
+                            
+                            // Generate distractors of similar type
+                            const patternDistractors = {
+                                'word_family': ['at', 'et', 'it', 'ot', 'ut', 'an', 'en', 'in', 'on', 'un'],
+                                'blend': ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'sc', 'sk', 'sl', 'sm', 'sn', 'sp', 'st', 'sw', 'tr', 'tw'],
+                                'digraph': ['ch', 'sh', 'th', 'wh', 'ph', 'ck', 'ng'],
+                                'vowel_team': ['ai', 'ay', 'ee', 'ea', 'ie', 'oa', 'oe', 'ue', 'ui'],
+                                'suffix': ['ing', 'ed', 'er', 'est', 'ly', 'ful', 'ness', 'less'],
+                                'prefix': ['un', 're', 'pre', 'dis', 'mis', 'over', 'under'],
+                                'silent_e': ['ake', 'ame', 'ane', 'ate', 'ave', 'ike', 'ime', 'ine', 'ite', 'ive', 'oke', 'ome', 'one', 'ote', 'ove', 'uke', 'ume', 'une', 'ute', 'uve']
+                            };
+                            
+                            if (patternDistractors[patternType]) {
+                                patternDistractors[patternType].forEach(distractor => {
+                                    if (!correctChunks.includes(distractor) && distractor !== chunkData.chunk) {
+                                        distractorChunks.add(distractor);
+                                    }
+                                });
                             }
-                        });
+                        }
                     }
-                });
+                    
+                    // Add distractors from other words in the current lesson
+                    currentState.words.forEach(word => {
+                        if (word.id !== activity.word.id && word.phonics) {
+                            word.phonics.forEach(chunk => {
+                                if (!correctChunks.includes(chunk)) {
+                                    distractorChunks.add(chunk);
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Search database for words with similar patterns to generate realistic distractors
+                    for (const chunk of correctChunks) {
+                        try {
+                            const searchResults = assetService.searchWords(chunk, { limit: 5 });
+                            searchResults.forEach(wordData => {
+                                if (wordData.word !== activity.word.word) {
+                                    const wordPhonics = assetService.getPhonicsChunks(wordData.word);
+                                    wordPhonics.chunks_found.forEach(c => {
+                                        if (!correctChunks.includes(c.chunk) && c.chunk !== chunk) {
+                                            distractorChunks.add(c.chunk);
+                                        }
+                                    });
+                                }
+                            });
+                        } catch (error) {
+                            console.warn('Could not search for distractor chunks:', error);
+                        }
+                    }
+                    
+                } catch (error) {
+                    console.error('❌ Error generating intelligent distractors:', error);
+                }
                 
-                // Add common distractors
-                const commonDistractors = ['ing', 'ed', 'er', 'ly', 'un', 're', 'th', 'ch', 'sh'];
+                // Fallback: Add common phonics chunks as distractors
+                const commonDistractors = ['ing', 'ed', 'er', 'ly', 'un', 're', 'th', 'ch', 'sh', 'ck', 'ng', 'at', 'an', 'it', 'on'];
                 commonDistractors.forEach(distractor => {
-                    if (!correctChunks.includes(distractor) && !distractorChunks.includes(distractor)) {
-                        distractorChunks.push(distractor);
+                    if (!correctChunks.includes(distractor)) {
+                        distractorChunks.add(distractor);
                     }
                 });
                 
-                // Combine correct + 2-3 distractors and shuffle
-                const allChunks = [...correctChunks, ...distractorChunks.slice(0, 3)].sort(() => Math.random() - 0.5);
+                // Convert to array and select 2-4 distractors based on difficulty
+                const distractorArray = Array.from(distractorChunks);
+                const numDistractors = Math.min(4, Math.max(2, Math.floor(correctChunks.length * 0.75)));
+                const selectedDistractors = distractorArray.slice(0, numDistractors);
                 
+                // Combine correct chunks with selected distractors and shuffle
+                const allChunks = [...correctChunks, ...selectedDistractors].sort(() => Math.random() - 0.5);
+                
+                // Generate HTML for chunks with enhanced styling
                 phoneticChunks.innerHTML = allChunks.map((chunk, index) => `
-                    <div class="chunk" draggable="true" data-chunk="${chunk}" data-index="${index}" data-correct="${correctChunks.includes(chunk)}">${chunk}</div>
+                    <div class="chunk" draggable="true" data-chunk="${chunk}" data-index="${index}" data-correct="${correctChunks.includes(chunk)}" 
+                         style="margin: var(--space-1); cursor: grab; user-select: none; position: relative;">
+                        ${chunk}
+                        <div class="chunk-hint" style="position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--color-gray-400); display: none;">
+                            ${correctChunks.includes(chunk) ? '✓' : ''}
+                        </div>
+                    </div>
                 `).join('');
                 
-    ('🧩 Assembly chunks generated:', allChunks);
+                console.log('🧩 Assembly chunks generated:', allChunks, '(correct:', correctChunks, ', distractors:', selectedDistractors, ')');
             }
             
             function enableDragDropForAssembly() {
@@ -1381,7 +2987,7 @@
                         continueBtn.textContent = 'Build the word first';
                         continueBtn.className = 'btn btn-secondary btn-lg';
                         
-            ('🔄 Reset button: Assembly area cleared (duplication-safe)');
+                    console.log('🔄 Reset button: Assembly area cleared (duplication-safe)');
                     });
                 }
             }
@@ -1389,28 +2995,90 @@
         
         function setupSpellingLearningSequence() {
             const spellingFlipCard = document.getElementById('spellingFlipCard');
+            const spellingPlayButton = document.getElementById('spellingPlayButton');
             const wordFlipSection = document.getElementById('wordFlipSection');
             const letterRevealSection = document.getElementById('letterRevealSection');
             const spellingPracticeSection = document.getElementById('spellingPracticeSection');
             const continueBtn = document.getElementById('continueBtn');
             const revealStatus = document.getElementById('revealStatus');
             
-            let currentStep = 1; // 1: Flip Card, 2: Letter Reveal, 3: Auto-TTS, 4: Practice
+            let currentStep = 1; // 1: Play Audio, 2: Flip Card, 3: Letter Reveal, 4: Auto-TTS, 5: Practice
+            let hasPlayedAudio = false;
             let hasFlipped = false;
             
-            // Step 1: Flippable Card - Auto-TTS on flip, then trigger Step 2
+            // Step 1: Play Button - Real TTS audio playback
+            if (spellingPlayButton) {
+                spellingPlayButton.addEventListener('click', async (e) => {
+                    e.stopPropagation(); // Prevent card flip
+                    if (hasPlayedAudio) return;
+                    
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    console.log('🔊 Step 1: Playing TTS audio for:', activity.word.word);
+                    
+                    spellingPlayButton.style.transform = 'translate(-50%, -50%) scale(0.9)';
+                    spellingPlayButton.innerHTML = '⏸';
+                    
+                    try {
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                
+                                audio.onended = () => {
+                                    spellingPlayButton.style.transform = 'translate(-50%, -50%) scale(1)';
+                                    spellingPlayButton.innerHTML = '✓';
+                                    spellingPlayButton.style.background = 'rgba(34, 197, 94, 0.8)'; // Green
+                                    hasPlayedAudio = true;
+                                    
+                                    // Update instruction
+                                    const flipInstruction = document.querySelector('.flip-instruction');
+                                    if (flipInstruction) {
+                                        flipInstruction.textContent = 'Now click the card to see the word';
+                                        flipInstruction.style.color = 'var(--color-primary)';
+                                    }
+                                    
+                                    console.log('✅ Step 1 completed: TTS audio played');
+                                };
+                                
+                                audio.onerror = () => {
+                                    spellingPlayButton.style.transform = 'translate(-50%, -50%) scale(1)';
+                                    spellingPlayButton.innerHTML = '❌';
+                                    spellingPlayButton.style.background = 'rgba(239, 68, 68, 0.8)'; // Red
+                                    console.error('Error playing TTS audio for:', activity.word.word);
+                                };
+                                
+                                await audio.play();
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error setting up TTS audio:', error);
+                        spellingPlayButton.style.transform = 'translate(-50%, -50%) scale(1)';
+                        spellingPlayButton.innerHTML = '❌';
+                        spellingPlayButton.style.background = 'rgba(239, 68, 68, 0.8)'; // Red
+                    }
+                });
+            }
+            
+            // Step 2: Flippable Card - After audio is played, flip to show word
             function handleCardFlip() {
+                if (!hasPlayedAudio) {
+                    console.log('⚠️ Must play audio first before flipping card');
+                    return;
+                }
+                
                 if (!hasFlipped) {
                     spellingFlipCard.classList.toggle('flipped');
                     hasFlipped = true;
                     
-        ('🔊 Step 1: Card flipped - playing auto-TTS (simulated)');
+                    console.log('🔄 Step 2: Card flipped to show word');
                     
-                    // Auto-play TTS when flipped to word side
+                    // After card flip, wait a moment then start letter reveal
                     setTimeout(() => {
-                        // After TTS completes, automatically start letter reveal
                         startLetterRevealAnimation();
-                    }, 1500); // Simulate TTS duration
+                    }, 1500);
                 }
             }
             
@@ -1428,7 +3096,7 @@
             }
             
             function startLetterRevealAnimation() {
-    ('✨ Step 2: Starting letter reveal animation');
+                console.log('✨ Step 2: Starting letter reveal animation');
                 currentStep = 2;
                 
                 // Hide flip section, show reveal section
@@ -1462,9 +3130,9 @@
                 revealNextLetter();
             }
             
-            function playAutoTTS() {
-    ('🔊 Step 3: Auto-playing TTS after full sequence');
-                currentStep = 3;
+            async function playAutoTTS() {
+                console.log('🔊 Step 4: Auto-playing TTS after full letter sequence');
+                currentStep = 4;
                 
                 revealStatus.textContent = 'Playing word pronunciation...';
                 revealStatus.style.color = 'var(--color-primary)';
@@ -1472,15 +3140,60 @@
                 // Hide continue button during sequence
                 continueBtn.style.display = 'none';
                 
-                // Simulate auto-TTS
-                setTimeout(() => {
-                    startDragDropPractice();
-                }, 1500); // Simulate TTS duration
+                try {
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    const wordData = assetService.getWordWithAssets(activity.word.word);
+                    
+                    if (wordData) {
+                        const audioUrl = await wordData.getAudioWithFallback();
+                        
+                        if (audioUrl) {
+                            const audio = new Audio(audioUrl);
+                            audio.volume = 0.7;
+                            
+                            audio.onended = () => {
+                                revealStatus.textContent = 'Pronunciation complete!';
+                                revealStatus.style.color = 'var(--color-success)';
+                                console.log('✅ Step 4 completed: Auto-TTS played');
+                                
+                                setTimeout(() => {
+                                    startDragDropPractice();
+                                }, 500);
+                            };
+                            
+                            audio.onerror = () => {
+                                console.error('Error playing auto-TTS for:', activity.word.word);
+                                revealStatus.textContent = 'Audio not available, continuing...';
+                                revealStatus.style.color = 'var(--color-gray-600)';
+                                
+                                setTimeout(() => {
+                                    startDragDropPractice();
+                                }, 1000);
+                            };
+                            
+                            await audio.play();
+                        } else {
+                            // No audio available, continue to practice
+                            revealStatus.textContent = 'Audio not available, continuing...';
+                            revealStatus.style.color = 'var(--color-gray-600)';
+                            setTimeout(() => {
+                                startDragDropPractice();
+                            }, 1000);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error in auto-TTS playback:', error);
+                    revealStatus.textContent = 'Audio error, continuing...';
+                    revealStatus.style.color = 'var(--color-gray-600)';
+                    setTimeout(() => {
+                        startDragDropPractice();
+                    }, 1000);
+                }
             }
             
             function startDragDropPractice() {
-    ('🎯 Step 4: Starting drag-and-drop practice');
-                currentStep = 4;
+                console.log('🎯 Step 5: Starting drag-and-drop practice');
+                currentStep = 5;
                 
                 // Hide reveal section, show practice section
                 letterRevealSection.style.display = 'none';
@@ -1516,7 +3229,7 @@
                     slot.classList.add('focused');
                     currentSlot = slot;
                     
-        ('📝 Practice: Selected slot position:', slot.dataset.position);
+                    console.log('📝 Practice: Selected slot position:', slot.dataset.position);
                 });
             });
             
@@ -1774,12 +3487,57 @@
                 }
             }
             
-            function playWordAudio() {
+            async function playWordAudio() {
                 if (audioBtn) {
+                    const audioButtonText = document.getElementById('audioButtonText');
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    
                     audioBtn.classList.add('playing');
-                    setTimeout(() => {
+                    if (audioButtonText) audioButtonText.textContent = 'Playing...';
+                    
+                    try {
+                        // Get word data and audio using AssetService
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            console.log('Loading audio for word:', activity.word.word);
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                // Create and play audio element
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                
+                                audio.onended = () => {
+                                    audioBtn.classList.remove('playing');
+                                    if (audioButtonText) audioButtonText.textContent = 'Play Again';
+                                    console.log('Audio playback completed for:', activity.word.word);
+                                };
+                                
+                                audio.onerror = () => {
+                                    console.warn('Audio playback failed for:', activity.word.word);
+                                    audioBtn.classList.remove('playing');
+                                    if (audioButtonText) audioButtonText.textContent = 'Audio Error';
+                                    setTimeout(() => {
+                                        if (audioButtonText) audioButtonText.textContent = 'Try Again';
+                                    }, 2000);
+                                };
+                                
+                                await audio.play();
+                                console.log('Successfully playing audio for:', activity.word.word);
+                            } else {
+                                throw new Error('No audio URL available');
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error playing audio:', error);
                         audioBtn.classList.remove('playing');
-                    }, 1000);
+                        if (audioButtonText) {
+                            audioButtonText.textContent = 'Audio Error';
+                            setTimeout(() => {
+                                audioButtonText.textContent = 'Try Again';
+                            }, 2000);
+                        }
+                    }
                 }
             }
             
@@ -2002,12 +3760,30 @@
             
             // Image TTS functionality
             if (spellingImage) {
-                spellingImage.addEventListener('click', () => {
-        ('🔊 Playing spelling review image TTS (simulated)');
+                spellingImage.addEventListener('click', async () => {
+                    const activity = currentState.activities[currentState.currentActivityIndex];
+                    console.log('🔊 Playing spelling review image TTS for:', activity.word.word);
+                    
                     spellingImage.style.transform = 'scale(0.95)';
                     setTimeout(() => {
                         spellingImage.style.transform = '';
                     }, 200);
+                    
+                    try {
+                        const wordData = assetService.getWordWithAssets(activity.word.word);
+                        if (wordData) {
+                            const audioUrl = await wordData.getAudioWithFallback();
+                            
+                            if (audioUrl) {
+                                const audio = new Audio(audioUrl);
+                                audio.volume = 0.7;
+                                await audio.play();
+                                console.log('Spelling image TTS completed for:', activity.word.word);
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error playing spelling image TTS:', error);
+                    }
                 });
             }
             
@@ -2290,13 +4066,6 @@
             }
         }
 
-        // Export for testing
-        window.activitiesTest = {
-            currentState,
-            completeActivity,
-            skipActivity,
-            TEST_LESSON_DATA
-        };
     </script>
 </body>
 </html>

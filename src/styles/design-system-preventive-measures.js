@@ -610,15 +610,6 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = DesignSystemPreventiveMeasures;
 }
 
-// Global namespace for browser usage
-if (typeof window !== 'undefined') {
-  window.DesignSystemPreventiveMeasures = DesignSystemPreventiveMeasures;
-  
-  // Add developer console commands
-  window.dsPrevent = () => DesignSystemPreventiveMeasures.enable();
-  window.dsPreventOff = () => DesignSystemPreventiveMeasures.disable();
-  window.dsPreventReport = () => DesignSystemPreventiveMeasures.logReport();
-  
-  console.log('🛡️ Design System Preventive Measures loaded');
-  console.log('Commands: dsPrevent(), dsPreventOff(), dsPreventReport()');
-}
+// ES6 export for module usage  
+export { DesignSystemPreventiveMeasures };
+
