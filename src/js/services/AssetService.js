@@ -138,7 +138,7 @@ class AssetService {
      */
     async loadWordData() {
         try {
-            const response = await fetch('/src/assets/consolidated_words.json');
+            const response = await fetch('../assets/consolidated_words.json');
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
@@ -174,7 +174,7 @@ class AssetService {
      */
     async loadPhonicsData() {
         try {
-            const response = await fetch('/src/assets/Complete List of Phonics Chunks.md');
+            const response = await fetch('../assets/Complete List of Phonics Chunks.md');
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
