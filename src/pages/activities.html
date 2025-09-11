@@ -44,7 +44,7 @@
         }
         
         .activities-header {
-            background-color: var(--color-white);
+            background-color: var(--color-background);
             border-bottom: 1px solid var(--color-gray-200);
             padding: var(--space-4);
             display: flex;
@@ -1809,34 +1809,38 @@
                 
                 // Transform words to expected format if needed - PRESERVE ACTIVITIES
                 currentState.words = dayData.words.map(word => {
-                    // Handle different word formats
-                    if (typeof word === 'string') {
-                        return {
-                            id: word,
-                            word: word,
-                            phonics: word.toLowerCase(),
-                            status: 'new',
-                            activities: ['vocabulary'] // Default activity for string words
-                        };
-                    } else if (word.text) {
-                        // Student lesson format
-                        return {
-                            id: word.text,
-                            word: word.text,
-                            phonics: word.phonics || word.text.toLowerCase(),
-                            status: word.status || 'new',
-                            activities: word.activities || ['vocabulary'] // Preserve or default
-                        };
+                    const wordText = (typeof word === 'string') ? word : (word.text || word.word);
+                    const wordId = (typeof word === 'string') ? word : (word.id || word.word);
+                    const wordStatus = (typeof word === 'string') ? 'new' : (word.status || 'new');
+                    const wordActivities = (typeof word === 'string') ? ['vocabulary'] : (word.activities || ['vocabulary']);
+
+                    let phonicsChunks;
+                    if (assetService.isInitialized) {
+                        const phonicsAnalysis = assetService.getPhonicsChunks(wordText);
+                        if (phonicsAnalysis && phonicsAnalysis.chunks_found && phonicsAnalysis.chunks_found.length > 0) {
+                            phonicsChunks = phonicsAnalysis.chunks_found.map(c => c.chunk);
+                        } else {
+                            // Simple syllable fallback - split on vowels
+                            phonicsChunks = wordText.split(/(?=[aeiou])/i).filter(chunk => chunk.length > 0);
+                            if (phonicsChunks.length === 0) phonicsChunks = [wordText];
+                        }
                     } else {
-                        // Already in correct format - PRESERVE ACTIVITIES
-                        return {
-                            id: word.id || word.word,
-                            word: word.word,
-                            phonics: word.phonics || word.word.toLowerCase(),
-                            status: word.status || 'new',
-                            activities: word.activities || ['vocabulary'] // Preserve or default
-                        };
+                        // Fallback if assetService is not ready - split on vowels
+                        phonicsChunks = wordText.split(/(?=[aeiou])/i).filter(chunk => chunk.length > 0);
+                        if (phonicsChunks.length === 0) phonicsChunks = [wordText];
                     }
+
+                    // Debug: Log phonics data structure
+                    console.log('📊 Word data creation for:', wordText);
+                    console.log('  phonicsChunks:', phonicsChunks, 'Type:', typeof phonicsChunks, 'IsArray:', Array.isArray(phonicsChunks));
+                    
+                    return {
+                        id: wordId,
+                        word: wordText,
+                        phonics: phonicsChunks,
+                        status: wordStatus,
+                        activities: wordActivities
+                    };
                 });
                 
                 console.log('✅ Loaded', currentState.words.length, 'words from', source);
@@ -2194,12 +2198,17 @@
             // Get real phonics analysis from AssetService
             let phonicsAnalysis;
             try {
-                phonicsAnalysis = assetService.getPhonicsChunks(activity.word.word);
-                console.log('🔤 Phonics analysis for', activity.word.word, ':', phonicsAnalysis);
-                
-                // Update activity with real phonics data
-                activity.word.phonics = phonicsAnalysis.chunks_found.map(chunk => chunk.chunk);
-                activity.word.phonicsAnalysis = phonicsAnalysis;
+                // Use existing phonics data if available (from data loading)
+                if (!activity.word.phonics || activity.word.phonics.length === 0) {
+                    phonicsAnalysis = assetService.getPhonicsChunks(activity.word.word);
+                    console.log('🔤 Phonics analysis for', activity.word.word, ':', phonicsAnalysis);
+                    
+                    // Update activity with real phonics data only if we don't have it
+                    activity.word.phonics = phonicsAnalysis.chunks_found.map(chunk => chunk.chunk);
+                    activity.word.phonicsAnalysis = phonicsAnalysis;
+                } else {
+                    // Using existing phonics data
+                }
                 
                 // Fallback to syllable-based splitting if no chunks found
                 if (activity.word.phonics.length === 0) {
@@ -3745,7 +3754,11 @@
                 
                 // Check if complete
                 const activity = currentState.activities[currentState.currentActivityIndex];
-                const assembledChunks = Array.from(assemblyArea.querySelectorAll('.chunk')).map(c => c.textContent);
+                const assembledChunks = Array.from(assemblyArea.querySelectorAll('.chunk')).map(c => {
+                    // Extract just the chunk text, ignoring visual elements like checkmarks
+                    const chunkText = c.dataset.chunk || c.textContent.trim().split(/\s+/)[0];
+                    return chunkText;
+                });
                 
                 if (assembledChunks.length === activity.word.phonics.length) {
                     const isCorrect = assembledChunks.join('') === activity.word.phonics.join('');
