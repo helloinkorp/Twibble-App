@@ -631,8 +631,8 @@ class AssetService {
      */
     getPlaceholderAsset(assetType) {
         const placeholders = {
-            image: '/src/assets/placeholders/word-placeholder.webp',
-            audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
+            image: '../assets/placeholders/word-placeholder.webp',
+            audio: '../assets/placeholders/word-audio-placeholder.mp3'
         };
         
         return placeholders[assetType] || placeholders.image;
@@ -646,10 +646,10 @@ class AssetService {
      */
     generateFallbackUrls(word, category) {
         return {
-            image_fallback: `/src/assets/fallbacks/${category}/${word}.webp`,
-            audio_fallback: `/src/assets/fallbacks/${category}/${word}.mp3`,
-            placeholder_image: '/src/assets/placeholders/word-placeholder.webp',
-            placeholder_audio: '/src/assets/placeholders/word-audio-placeholder.mp3'
+            image_fallback: `../assets/fallbacks/${category}/${word}.webp`,
+            audio_fallback: `../assets/fallbacks/${category}/${word}.mp3`,
+            placeholder_image: '../assets/placeholders/word-placeholder.webp',
+            placeholder_audio: '../assets/placeholders/word-audio-placeholder.mp3'
         };
     }
 
