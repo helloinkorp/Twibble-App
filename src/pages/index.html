@@ -128,12 +128,15 @@
             background: var(--color-white);
             border-radius: var(--border-radius);
             padding: var(--space-8);
-            max-width: 500px;
+            max-width: 400px;
             width: 90%;
             max-height: 90vh;
             overflow-y: auto;
             transform: scale(0.9);
             transition: transform var(--transition-base);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
         }
         
         .modal-overlay.show .modal-content {
@@ -145,12 +148,15 @@
             align-items: center;
             justify-content: space-between;
             margin-bottom: var(--space-6);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--color-gray-200);
         }
         
         .modal-title {
             font-size: var(--font-size-xl);
             font-weight: var(--font-weight-medium);
             margin: 0;
+            color: var(--color-gray-900);
         }
         
         .close-button {
@@ -161,6 +167,11 @@
             color: var(--color-gray-500);
             border-radius: var(--border-radius);
             transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
         }
         
         .close-button:hover {
@@ -168,54 +179,90 @@
             background: var(--color-gray-100);
         }
         
-        .profile-section {
-            margin-bottom: var(--space-6);
-            text-align: center;
-        }
-        
-        .current-avatar {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid var(--color-gray-200);
-            margin: 0 auto var(--space-4);
-            display: block;
-        }
-        
-        .profile-name {
-            font-size: var(--font-size-xl);
-            font-weight: var(--font-weight-medium);
-            margin-bottom: var(--space-2);
+        .modal-body {
+            display: flex;
+            gap: var(--space-8);
+            align-items: flex-start;
         }
         
         .profile-info {
-            color: var(--color-gray-600);
-            font-size: var(--font-size-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 120px;
+        }
+        
+        .current-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--color-gray-200);
+            margin-bottom: var(--space-3);
+        }
+        
+        .profile-name {
+            font-size: var(--font-size-lg);
+            font-weight: var(--font-weight-medium);
+            margin: 0;
+            color: var(--color-gray-900);
+            text-align: center;
         }
         
         .settings-actions {
             display: flex;
             flex-direction: column;
-            gap: var(--space-3);
+            gap: var(--space-2);
+            flex: 1;
         }
         
-        .settings-button {
+        .settings-action-button {
             display: flex;
             align-items: center;
             gap: var(--space-3);
-            padding: var(--space-4);
-            border: 1px solid var(--color-gray-200);
+            padding: var(--space-4) var(--space-6);
+            border: none;
             border-radius: var(--border-radius);
-            background: var(--color-white);
+            background: var(--color-gray-50);
             cursor: pointer;
             transition: all var(--transition-fast);
             text-align: left;
+            min-height: 56px;
+            width: 100%;
         }
         
-        .settings-button:hover {
-            background: var(--color-gray-50);
-            border-color: var(--color-gray-300);
+        .settings-action-button:hover {
+            background: var(--color-gray-100);
+            transform: translateY(-1px);
+        }
+        
+        .settings-action-button .material-symbols-outlined {
+            font-size: 24px;
+            color: var(--color-gray-600);
+        }
+        
+        .settings-action-button .action-text {
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-gray-900);
+        }
+        
+        .settings-action-button--danger {
+            background: var(--color-error-light);
+            border: 1px solid var(--color-error-border);
+        }
+        
+        .settings-action-button--danger:hover {
+            background: var(--color-error-light);
+            border-color: var(--color-error);
+        }
+        
+        .settings-action-button--danger .material-symbols-outlined {
+            color: var(--color-error);
+        }
+        
+        .settings-action-button--danger .action-text {
+            color: var(--color-error-text);
         }
         
         /* Responsive adjustments */
@@ -232,6 +279,29 @@
             
             .user-greeting {
                 font-size: var(--font-size-4xl);
+            }
+        }
+        
+        /* Modal responsive adjustments */
+        @media (max-width: 480px) {
+            .modal-body {
+                flex-direction: column;
+                gap: var(--space-6);
+                align-items: center;
+            }
+            
+            .profile-info {
+                align-items: center;
+                width: 100%;
+            }
+            
+            .settings-actions {
+                width: 100%;
+            }
+            
+            .modal-content {
+                padding: var(--space-6);
+                margin: var(--space-4);
             }
         }
         
@@ -301,6 +371,7 @@
         <!-- Profile Settings Modal -->
         <div id="profile-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-content">
+                <!-- Title Header at Top -->
                 <div class="modal-header">
                     <h2 id="modal-title" class="modal-title">Profile & Settings</h2>
                     <button 
@@ -309,49 +380,44 @@
                         aria-label="Close profile settings"
                         type="button"
                     >
-                        Close
+                        <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
                 
-                <div class="profile-section">
-                    <img id="modal-avatar" class="current-avatar" src="" alt="Your avatar">
-                    <h3 id="modal-name" class="profile-name"></h3>
-                    <p class="profile-info">Twibble Profile</p>
-                </div>
-                
-                <div class="settings-actions">
-                    <button class="settings-button" type="button" onclick="alert('Edit Profile - Coming Soon!')">
-                        <div>
-                            <div class="font-medium">Edit Profile</div>
-                            <div class="text-small text-secondary">Change name and avatar</div>
-                        </div>
-                    </button>
+                <!-- Main Content Area -->
+                <div class="modal-body">
+                    <!-- Left Side: Avatar and Name -->
+                    <div class="profile-info">
+                        <img id="modal-avatar" class="current-avatar" src="" alt="Your avatar">
+                        <h3 id="modal-name" class="profile-name"></h3>
+                    </div>
                     
-                    <button class="settings-button" type="button" onclick="alert('Preferences - Coming Soon!')">
-                        <div>
-                            <div class="font-medium">Preferences</div>
-                            <div class="text-small text-secondary">App settings and preferences</div>
-                        </div>
-                    </button>
-                    
-                    <button class="settings-button" type="button" onclick="alert('Help - Coming Soon!')">
-                        <div>
-                            <div class="font-medium">Help & Support</div>
-                            <div class="text-small text-secondary">Get help and contact support</div>
-                        </div>
-                    </button>
-                    
-                    <button 
-                        id="clear-data-btn" 
-                        class="settings-button" 
-                        type="button"
-                        style="color: var(--color-error); border-color: var(--color-error);"
-                    >
-                        <div>
-                            <div class="font-medium">Reset Onboarding</div>
-                            <div class="text-small text-secondary">Clear profile and start over</div>
-                        </div>
-                    </button>
+                    <!-- Right Side: Action Buttons -->
+                    <div class="settings-actions">
+                        <button class="settings-action-button" type="button" onclick="alert('Edit Profile - Coming Soon!')">
+                            <span class="material-symbols-outlined">edit</span>
+                            <span class="action-text">Edit Profile</span>
+                        </button>
+                        
+                        <button class="settings-action-button" type="button" onclick="alert('Preferences - Coming Soon!')">
+                            <span class="material-symbols-outlined">settings</span>
+                            <span class="action-text">Settings</span>
+                        </button>
+                        
+                        <button class="settings-action-button" type="button" onclick="alert('Help - Coming Soon!')">
+                            <span class="material-symbols-outlined">help</span>
+                            <span class="action-text">Help</span>
+                        </button>
+                        
+                        <button 
+                            id="clear-data-btn" 
+                            class="settings-action-button settings-action-button--danger" 
+                            type="button"
+                        >
+                            <span class="material-symbols-outlined">logout</span>
+                            <span class="action-text">Reset</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
