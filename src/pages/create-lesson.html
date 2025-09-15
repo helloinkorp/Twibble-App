@@ -347,9 +347,13 @@
         
         .file-drop-zone input[type="file"] {
             position: absolute;
-            inset: 0;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             opacity: 0;
             cursor: pointer;
+            z-index: 1;
         }
         
         /* File Validation Workflow Styles */
@@ -413,299 +417,9 @@
             white-space: nowrap;
         }
         
-        /* Results Summary */
-        .validation-results {
-            margin-top: var(--space-6);
-        }
+        /* Validation results CSS removed for simplified UI */
         
-        .results-header {
-            display: flex;
-            align-items: center;
-            gap: var(--space-3);
-            margin-bottom: var(--space-4);
-        }
-        
-        .results-icon {
-            color: var(--color-info);
-            font-size: 1.5rem;
-        }
-        
-        .results-title {
-            font-size: var(--font-size-lg);
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-text-primary);
-            margin: 0;
-        }
-        
-        .results-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: var(--space-4);
-        }
-        
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: var(--space-4);
-            border-radius: var(--border-radius);
-            border: 1px solid var(--color-gray-200);
-            text-align: center;
-        }
-        
-        .stat-item.valid {
-            background: #f0f9f0;
-            border-color: var(--color-success);
-        }
-        
-        .stat-item.invalid {
-            background: #fef2f2;
-            border-color: var(--color-error);
-        }
-        
-        .stat-item.suggestions {
-            background: #fffbeb;
-            border-color: var(--color-warning);
-        }
-        
-        .stat-number {
-            font-size: var(--font-size-2xl);
-            font-weight: var(--font-weight-bold);
-            color: var(--color-text-primary);
-            line-height: 1;
-        }
-        
-        .stat-label {
-            font-size: var(--font-size-sm);
-            color: var(--color-text-secondary);
-            margin-top: var(--space-2);
-        }
-        
-        .stat-icon {
-            margin-top: var(--space-2);
-            font-size: 1.25rem;
-        }
-        
-        .stat-item.valid .stat-icon {
-            color: var(--color-success);
-        }
-        
-        .stat-item.invalid .stat-icon {
-            color: var(--color-error);
-        }
-        
-        .stat-item.suggestions .stat-icon {
-            color: var(--color-warning);
-        }
-        
-        /* Invalid Words Section */
-        .invalid-words-section {
-            margin-top: var(--space-6);
-        }
-        
-        .invalid-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: var(--space-4);
-            flex-wrap: wrap;
-            gap: var(--space-3);
-        }
-        
-        .invalid-header .left {
-            display: flex;
-            align-items: center;
-            gap: var(--space-3);
-        }
-        
-        .invalid-icon {
-            color: var(--color-error);
-            font-size: 1.5rem;
-        }
-        
-        .invalid-title {
-            font-size: var(--font-size-lg);
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-text-primary);
-            margin: 0;
-        }
-        
-        .batch-apply-btn {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            font-size: var(--font-size-sm);
-        }
-        
-        .invalid-words-list {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-3);
-        }
-        
-        .invalid-word-item {
-            display: flex;
-            align-items: flex-start;
-            gap: var(--space-4);
-            padding: var(--space-4);
-            border: 1px solid var(--color-gray-200);
-            border-radius: var(--border-radius);
-            background: var(--color-surface);
-        }
-        
-        .invalid-word {
-            flex-shrink: 0;
-            padding: var(--space-2) var(--space-3);
-            background: #fef2f2;
-            color: var(--color-error);
-            border: 1px solid var(--color-error);
-            border-radius: var(--border-radius-sm);
-            font-weight: var(--font-weight-medium);
-            font-size: var(--font-size-sm);
-        }
-        
-        .suggestions-container {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-2);
-        }
-        
-        .suggestions-label {
-            font-size: var(--font-size-sm);
-            color: var(--color-text-secondary);
-            font-weight: var(--font-weight-medium);
-        }
-        
-        .suggestions-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: var(--space-2);
-        }
-        
-        .suggestion-chip {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            padding: var(--space-2) var(--space-3);
-            background: #f0f9f0;
-            color: var(--color-success);
-            border: 1px solid var(--color-success);
-            border-radius: var(--border-radius-sm);
-            font-size: var(--font-size-sm);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .suggestion-chip:hover {
-            background: var(--color-success);
-            color: white;
-        }
-        
-        .suggestion-chip .material-symbols-outlined {
-            font-size: 1rem;
-        }
-        
-        /* Import Options */
-        .import-options {
-            margin-top: var(--space-6);
-        }
-        
-        .options-header {
-            display: flex;
-            align-items: center;
-            gap: var(--space-3);
-            margin-bottom: var(--space-4);
-        }
-        
-        .options-icon {
-            color: var(--color-info);
-            font-size: 1.5rem;
-        }
-        
-        .options-title {
-            font-size: var(--font-size-lg);
-            font-weight: var(--font-weight-semibold);
-            color: var(--color-text-primary);
-            margin: 0;
-        }
-        
-        .import-filters {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-3);
-            margin-bottom: var(--space-6);
-        }
-        
-        .filter-option {
-            display: flex;
-            align-items: center;
-            gap: var(--space-3);
-            padding: var(--space-3);
-            border: 1px solid var(--color-gray-200);
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        
-        .filter-option:hover {
-            background: var(--color-gray-50);
-            border-color: var(--color-primary);
-        }
-        
-        .filter-option input[type="radio"] {
-            display: none;
-        }
-        
-        .radio-custom {
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--color-gray-300);
-            border-radius: 50%;
-            position: relative;
-            flex-shrink: 0;
-        }
-        
-        .filter-option input[type="radio"]:checked + .radio-custom {
-            border-color: var(--color-primary);
-            background: var(--color-primary);
-        }
-        
-        .filter-option input[type="radio"]:checked + .radio-custom::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 6px;
-            height: 6px;
-            background: white;
-            border-radius: 50%;
-        }
-        
-        .filter-text {
-            flex: 1;
-            font-size: var(--font-size-base);
-            color: var(--color-text-primary);
-            font-weight: var(--font-weight-medium);
-        }
-        
-        .filter-count {
-            font-size: var(--font-size-sm);
-            color: var(--color-text-secondary);
-        }
-        
-        .import-actions {
-            display: flex;
-            gap: var(--space-4);
-            flex-wrap: wrap;
-        }
-        
-        .import-actions .btn {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-        }
+        /* Validation and import options CSS removed for simplified UI */
         
         /* Mobile Responsive */
         @media (max-width: 768px) {
@@ -2029,108 +1743,6 @@
                         
                         <div id="fileStatus" class="mt-4 text-sm" style="display: none;"></div>
                         
-                        <!-- File Validation Workflow -->
-                        <div id="fileValidationWorkflow" class="validation-workflow" style="display: none;">
-                            <!-- Progress Indicator -->
-                            <div class="validation-progress mb-4">
-                                <div class="progress-header">
-                                    <span class="material-symbols-outlined progress-icon">fact_check</span>
-                                    <h4 class="progress-title">Validating Words Against Database</h4>
-                                </div>
-                                <div class="progress-bar-container">
-                                    <div class="progress-bar" id="validationProgressBar">
-                                        <div class="progress-fill" id="validationProgressFill"></div>
-                                    </div>
-                                    <span class="progress-text" id="validationProgressText">0 / 0 words processed</span>
-                                </div>
-                            </div>
-                            
-                            <!-- Results Summary -->
-                            <div class="validation-results" id="validationResults" style="display: none;">
-                                <div class="results-header">
-                                    <span class="material-symbols-outlined results-icon">assessment</span>
-                                    <h4 class="results-title">Validation Results</h4>
-                                </div>
-                                
-                                <div class="results-stats">
-                                    <div class="stat-item valid">
-                                        <span class="stat-number" id="validWordsCount">0</span>
-                                        <span class="stat-label">Valid Words</span>
-                                        <span class="material-symbols-outlined stat-icon">check_circle</span>
-                                    </div>
-                                    <div class="stat-item invalid">
-                                        <span class="stat-number" id="invalidWordsCount">0</span>
-                                        <span class="stat-label">Invalid Words</span>
-                                        <span class="material-symbols-outlined stat-icon">error</span>
-                                    </div>
-                                    <div class="stat-item suggestions">
-                                        <span class="stat-number" id="suggestionsCount">0</span>
-                                        <span class="stat-label">Suggestions</span>
-                                        <span class="material-symbols-outlined stat-icon">lightbulb</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Invalid Words and Suggestions -->
-                            <div class="invalid-words-section" id="invalidWordsSection" style="display: none;">
-                                <div class="invalid-header">
-                                    <div class="left">
-                                        <span class="material-symbols-outlined invalid-icon">report_problem</span>
-                                        <h4 class="invalid-title">Invalid Words Found</h4>
-                                    </div>
-                                    <button class="btn btn-secondary batch-apply-btn" id="batchApplyBtn" title="Apply all suggestions">
-                                        <span class="material-symbols-outlined">auto_fix_high</span>
-                                        Apply All Suggestions
-                                    </button>
-                                </div>
-                                <div class="invalid-words-list" id="invalidWordsList">
-                                    <!-- Dynamic invalid words with suggestions -->
-                                </div>
-                            </div>
-                            
-                            <!-- Import Options -->
-                            <div class="import-options" id="importOptions" style="display: none;">
-                                <div class="options-header">
-                                    <span class="material-symbols-outlined options-icon">tune</span>
-                                    <h4 class="options-title">Import Options</h4>
-                                </div>
-                                
-                                <div class="import-filters">
-                                    <label class="filter-option">
-                                        <input type="radio" name="importFilter" value="valid-only" checked>
-                                        <span class="radio-custom"></span>
-                                        <span class="filter-text">Import valid words only</span>
-                                        <span class="filter-count" id="validOnlyCount">(0 words)</span>
-                                    </label>
-                                    
-                                    <label class="filter-option">
-                                        <input type="radio" name="importFilter" value="with-suggestions">
-                                        <span class="radio-custom"></span>
-                                        <span class="filter-text">Include suggested corrections</span>
-                                        <span class="filter-count" id="withSuggestionsCount">(0 words)</span>
-                                    </label>
-                                    
-                                    <label class="filter-option">
-                                        <input type="radio" name="importFilter" value="all-words">
-                                        <span class="radio-custom"></span>
-                                        <span class="filter-text">Import all words (including invalid)</span>
-                                        <span class="filter-count" id="allWordsCount">(0 words)</span>
-                                    </label>
-                                </div>
-                                
-                                <div class="import-actions">
-                                    <button class="btn btn-primary" id="confirmImportBtn">
-                                        <span class="material-symbols-outlined">upload</span>
-                                        Import Selected Words
-                                    </button>
-                                    
-                                    <button class="btn btn-secondary" id="exportReportBtn" title="Export validation report for teacher review">
-                                        <span class="material-symbols-outlined">download</span>
-                                        Export Report
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
                         
                         <!-- File Upload Word Groups -->
                         <div class="word-groups" id="fileUploadWordGroups" style="margin-top: var(--space-6);">
@@ -2460,6 +2072,7 @@
         import { createTextInput, createNumberInput } from '../components/forms.js';
         import { ChipManager } from '../components/chips.js';
         import { createWordChip } from '../utils/word-chip.js';
+        import { createProfileClickHandler } from '../components/profile-modal.js';
         
         // Initialize navigation and get manager instance
         initializeNavigation();
@@ -2538,8 +2151,8 @@
                 });
             }
             
-            // Initialize validation workflow
-            initializeValidationWorkflow();
+            // Initialize validation workflow - DISABLED: validation UI removed for simplified interface
+            // initializeValidationWorkflow();
             
             // Initialize button event handlers
             initializeButtons();
@@ -2605,6 +2218,9 @@
             
             // Setup file upload drag-drop between containers
             setupFileUploadDragDrop();
+            
+            // Setup manual input drag-drop between containers
+            setupManualInputDragDrop();
         }
 
         // Initialize Dynamic Activity Toggle System
@@ -2787,13 +2403,18 @@
                         window.location.href = 'index.html';
                     }
                 },
-                onProfile: () => {
-                    if (navigationManager) {
-                        navigationManager.goHome();
-                    } else {
-                        window.location.href = 'index.html';
+                onProfile: createProfileClickHandler(userSettings, {
+                    navigationManager: navigationManager,
+                    onReset: () => {
+                        if (navigationManager) {
+                            navigationManager.resetOnboarding();
+                        } else {
+                            localStorage.removeItem('userSettings');
+                            localStorage.removeItem('currentRole');
+                            window.location.href = 'onboarding.html';
+                        }
                     }
-                },
+                }),
                 title: ''
             });
 
@@ -2895,21 +2516,21 @@
                         clearTimeout(validationTimeout);
                     }
                     
-                    // If empty, clear validation
+                    // If empty, clear validation - DISABLED for simplified UI
                     if (!value) {
-                        clearInputValidation(textarea);
-                        hideValidationTooltip(textarea);
+                        // clearInputValidation(textarea);
+                        // hideValidationTooltip(textarea);
                         hideAutocomplete(textarea);
                         return;
                     }
                     
-                    // Set validating state
-                    setInputValidationState(textarea, 'validating');
+                    // Validation state disabled for simplified UI
+                    // setInputValidationState(textarea, 'validating');
                     
-                    // Validate after 300ms delay to avoid excessive validation
-                    validationTimeout = setTimeout(() => {
-                        validateWordInput(textarea, value, groupType);
-                    }, 300);
+                    // Validation disabled for simplified UI
+                    // validationTimeout = setTimeout(() => {
+                    //     validateWordInput(textarea, value, groupType);
+                    // }, 300);
                 });
                 
                 // Handle focus/blur events
@@ -2938,8 +2559,8 @@
                             processInputWordsForStorage(textarea, groupType);
                             hideValidationTooltip(textarea);
                         } else if (value) {
-                            // Single word - validate
-                            validateWordInput(textarea, value, groupType);
+                            // Validation disabled for simplified UI  
+                            // validateWordInput(textarea, value, groupType);
                         }
                     }, 10);
                 });
@@ -3100,11 +2721,20 @@
                 }
                 indicatorsContainer.appendChild(audioIndicator);
 
-                chip.appendChild(indicatorsContainer);
-
-                // Add hover tooltip for asset preview
-                addAssetPreviewToChip(chip, wordData);
             }
+            
+            // Make chip draggable for moving between containers
+            chip.draggable = true;
+            chip.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', word);
+                e.dataTransfer.setData('source-group', groupType);
+                e.dataTransfer.effectAllowed = 'move';
+                chip.classList.add('dragging');
+            });
+            
+            chip.addEventListener('dragend', (e) => {
+                chip.classList.remove('dragging');
+            });
             
             // Add delete button
             const deleteBtn = document.createElement('span');
@@ -3134,76 +2764,37 @@
         
         // Add all file upload staged words to the lesson (ChipManager)
         function addAllFileUploadWordsToLesson() {
-            // Count total words to process
-            const totalWords = ['file-vocabulary', 'file-spelling', 'file-phonics']
-                .reduce((total, groupType) => total + fileUploadStorage[groupType].length, 0);
-            
-            if (totalWords === 0) {
-                console.log('No file upload words to process');
-                return;
-            }
+            let totalAdded = 0;
 
-            // Show batch validation progress
-            const progressTracker = showBatchValidationProgress(totalWords);
-            let processedCount = 0;
-            let validCount = 0;
-            let invalidCount = 0;
-            
-            // Process each file upload group's staged words with validation feedback
+            // Process each file upload group's words
             ['file-vocabulary', 'file-spelling', 'file-phonics'].forEach(groupType => {
                 const words = fileUploadStorage[groupType];
                 if (words.length > 0) {
                     // Get current activity states for this group
                     const currentActivities = getActivitiesForGroup(groupType);
                     const activeActivities = Object.keys(currentActivities).filter(key => currentActivities[key]);
-                    
-                    words.forEach((word, index) => {
-                        // Add small delay for visual feedback on large batches
-                        setTimeout(() => {
-                            // Validate word before adding
-                            let isValid = true;
-                            if (chipManager) {
-                                try {
-                                    const validationResult = chipManager.validateWord(word.trim());
-                                    isValid = validationResult.isValid;
-                                } catch (error) {
-                                    console.warn('Validation error during batch processing:', error);
-                                }
-                            }
 
-                            // Add chip with validation info (skip validation to avoid double-checking)
-                            chipManager.addChip(word.trim(), activeActivities, groupType, true);
-                            
-                            processedCount++;
-                            if (isValid) {
-                                validCount++;
-                            } else {
-                                invalidCount++;
-                            }
-
-                            // Update progress
-                            updateBatchValidationProgress(progressTracker, processedCount, validCount, invalidCount, totalWords);
-
-                            // Complete processing when all words are done
-                            if (processedCount === totalWords) {
-                                setTimeout(() => {
-                                    hideBatchValidationProgress(progressTracker);
-                                    
-                                    // Update Word Pool with all current chips
-                                    const chipData = chipManager.getAllChips();
-                                    updateWordPoolFromChips(chipData);
-                                    
-                                    console.log(`Batch processing complete: ${validCount} valid, ${invalidCount} invalid out of ${totalWords} total`);
-                                }, 1000); // Show final state for 1 second
-                            }
-                        }, index * 50); // Stagger by 50ms for visual effect
+                    words.forEach(word => {
+                        // Add chip with current activity states to ChipManager
+                        chipManager.addChip(word.trim(), activeActivities, groupType);
+                        totalAdded++;
                     });
-                    
-                    // Clear staging storage and display
+
+                    // Clear file upload storage and display
                     fileUploadStorage[groupType] = [];
                     updateFileUploadWordsDisplay(groupType);
                 }
             });
+
+            if (totalAdded > 0) {
+                console.log(`Added ${totalAdded} file upload words to lesson`);
+
+                // Update Word Pool with all current chips
+                const chipData = chipManager.getAllChips();
+                updateWordPoolFromChips(chipData);
+
+                // Auto-save is triggered by chipManager change handler
+            }
         }
         
         // Update display of staged file upload words in group containers
@@ -3299,18 +2890,115 @@
                         const targetGroup = container.getAttribute('data-group');
                         
                         if (word && sourceGroup && targetGroup && sourceGroup !== targetGroup) {
-                            // Move word between file upload staging groups
-                            const index = fileUploadStorage[sourceGroup].indexOf(word);
-                            if (index > -1) {
-                                // Remove from source
-                                fileUploadStorage[sourceGroup].splice(index, 1);
-                                // Add to target if not already there
-                                if (!fileUploadStorage[targetGroup].includes(word)) {
-                                    fileUploadStorage[targetGroup].push(word);
+                            // Detect source system by checking if sourceGroup starts with 'file-'
+                            const isFromFileSystem = sourceGroup.startsWith('file-');
+                            
+                            if (isFromFileSystem) {
+                                // Intra-system move: within file upload system
+                                const index = fileUploadStorage[sourceGroup].indexOf(word);
+                                if (index > -1) {
+                                    // Remove from source
+                                    fileUploadStorage[sourceGroup].splice(index, 1);
+                                    // Add to target if not already there
+                                    if (!fileUploadStorage[targetGroup].includes(word)) {
+                                        fileUploadStorage[targetGroup].push(word);
+                                    }
+                                    // Update both displays
+                                    updateFileUploadWordsDisplay(sourceGroup);
+                                    updateFileUploadWordsDisplay(targetGroup);
                                 }
-                                // Update both displays
-                                updateFileUploadWordsDisplay(sourceGroup);
-                                updateFileUploadWordsDisplay(targetGroup);
+                            } else {
+                                // Cross-system move: from manual input to file upload
+                                // Map manual group to file group (vocabulary -> file-vocabulary, etc.)
+                                const mappedTargetGroup = targetGroup; // targetGroup is already 'file-vocabulary', etc.
+                                const index = tempWordStorage[sourceGroup].indexOf(word);
+                                if (index > -1) {
+                                    // Remove from manual system
+                                    tempWordStorage[sourceGroup].splice(index, 1);
+                                    // Add to file upload system if not already there
+                                    if (!fileUploadStorage[mappedTargetGroup].includes(word)) {
+                                        fileUploadStorage[mappedTargetGroup].push(word);
+                                    }
+                                    // Update both displays
+                                    updateTempWordsDisplay(sourceGroup);
+                                    updateFileUploadWordsDisplay(mappedTargetGroup);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Setup drag-drop between manual input containers
+        function setupManualInputDragDrop() {
+            const manualContainers = [
+                document.getElementById('vocabulary-chip-container'),
+                document.getElementById('spelling-chip-container'),
+                document.getElementById('phonics-chip-container')
+            ];
+            
+            manualContainers.forEach(container => {
+                if (container) {
+                    container.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = 'move';
+                        container.classList.add('drag-over');
+                    });
+                    
+                    container.addEventListener('dragenter', (e) => {
+                        e.preventDefault();
+                        container.classList.add('drag-over');
+                    });
+                    
+                    container.addEventListener('dragleave', (e) => {
+                        e.preventDefault();
+                        // Only remove drag-over if we're actually leaving the container
+                        if (!container.contains(e.relatedTarget)) {
+                            container.classList.remove('drag-over');
+                        }
+                    });
+                    
+                    container.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        container.classList.remove('drag-over');
+                        
+                        const word = e.dataTransfer.getData('text/plain');
+                        const sourceGroup = e.dataTransfer.getData('source-group');
+                        const targetGroup = container.getAttribute('data-group');
+                        
+                        if (word && sourceGroup && targetGroup && sourceGroup !== targetGroup) {
+                            // Detect source system by checking if sourceGroup starts with 'file-'
+                            const isFromFileSystem = sourceGroup.startsWith('file-');
+                            
+                            if (isFromFileSystem) {
+                                // Cross-system move: from file upload to manual input
+                                const index = fileUploadStorage[sourceGroup].indexOf(word);
+                                if (index > -1) {
+                                    // Remove from file upload system
+                                    fileUploadStorage[sourceGroup].splice(index, 1);
+                                    // Add to manual system if not already there
+                                    if (!tempWordStorage[targetGroup].includes(word)) {
+                                        tempWordStorage[targetGroup].push(word);
+                                    }
+                                    // Update both displays
+                                    updateFileUploadWordsDisplay(sourceGroup);
+                                    updateTempWordsDisplay(targetGroup);
+                                }
+                            } else {
+                                // Intra-system move: within manual input system
+                                const index = tempWordStorage[sourceGroup].indexOf(word);
+                                if (index > -1) {
+                                    // Remove from source
+                                    tempWordStorage[sourceGroup].splice(index, 1);
+                                    // Add to target if not already there
+                                    if (!tempWordStorage[targetGroup].includes(word)) {
+                                        tempWordStorage[targetGroup].push(word);
+                                    }
+                                    // Update both displays
+                                    updateTempWordsDisplay(sourceGroup);
+                                    updateTempWordsDisplay(targetGroup);
+                                }
                             }
                         }
                     });
@@ -3714,91 +3402,9 @@
         // ===== BATCH VALIDATION PROGRESS FUNCTIONS =====
 
         // Show batch validation progress overlay
-        function showBatchValidationProgress(totalWords) {
-            const progressContainer = document.createElement('div');
-            progressContainer.className = 'batch-validation-progress';
-            progressContainer.setAttribute('role', 'status');
-            progressContainer.setAttribute('aria-live', 'polite');
-
-            // Header
-            const header = document.createElement('div');
-            header.className = 'progress-header';
-            header.textContent = `Validating ${totalWords} words...`;
-            progressContainer.appendChild(header);
-
-            // Progress bar
-            const progressBar = document.createElement('div');
-            progressBar.className = 'progress-bar';
-            
-            const progressFill = document.createElement('div');
-            progressFill.className = 'progress-fill';
-            progressFill.style.width = '0%';
-            
-            progressBar.appendChild(progressFill);
-            progressContainer.appendChild(progressBar);
-
-            // Stats
-            const stats = document.createElement('div');
-            stats.className = 'progress-stats';
-            stats.innerHTML = `
-                <span>Progress: 0/${totalWords}</span>
-                <div>
-                    <span class="valid">✓ 0</span>
-                    <span class="invalid">✗ 0</span>
-                </div>
-            `;
-            progressContainer.appendChild(stats);
-
-            document.body.appendChild(progressContainer);
-            
-            return {
-                container: progressContainer,
-                header: header,
-                fill: progressFill,
-                stats: stats
-            };
-        }
-
-        // Update batch validation progress
-        function updateBatchValidationProgress(tracker, processed, valid, invalid, total) {
-            if (!tracker) return;
-
-            const percentage = Math.round((processed / total) * 100);
-            
-            // Update progress bar
-            tracker.fill.style.width = percentage + '%';
-            
-            // Update header
-            if (processed === total) {
-                tracker.header.textContent = 'Validation Complete!';
-            } else {
-                tracker.header.textContent = `Validating words... ${percentage}%`;
-            }
-            
-            // Update stats
-            tracker.stats.innerHTML = `
-                <span>Progress: ${processed}/${total}</span>
-                <div>
-                    <span class="valid">✓ ${valid}</span>
-                    <span class="invalid">✗ ${invalid}</span>
-                </div>
-            `;
-        }
-
-        // Hide batch validation progress
-        function hideBatchValidationProgress(tracker) {
-            if (tracker && tracker.container) {
-                // Add fade out animation
-                tracker.container.style.opacity = '0';
-                tracker.container.style.transition = 'opacity 0.3s ease';
-                
-                setTimeout(() => {
-                    tracker.container.remove();
-                }, 300);
-            }
-        }
-
-        // ===== END BATCH VALIDATION FUNCTIONS =====
+        // ===== BATCH VALIDATION FUNCTIONS REMOVED =====
+        // These were used for file upload validation progress bars
+        // No longer needed since file upload now works like manual entry
 
         // ===== END VALIDATION FUNCTIONS =====
 
@@ -3877,15 +3483,6 @@
                 }
             });
 
-            // Click handler for file drop zone
-            fileDropZone.addEventListener('click', (e) => {
-                // Only trigger if not clicking on the actual file input
-                if (e.target !== fileInput) {
-                    e.preventDefault();
-                    fileInput.click();
-                }
-            });
-
             // File input handler
             fileInput.addEventListener('change', (e) => {
                 if (e.target.files.length > 0) {
@@ -3903,26 +3500,37 @@
                 reader.onload = async (e) => {
                     const content = e.target.result;
                     const words = parseWords(content);
-                    
+
                     if (words.length > 0) {
-                        // Show validation workflow
-                        const validationWorkflow = document.getElementById('fileValidationWorkflow');
-                        validationWorkflow.style.display = 'block';
-                        
-                        // Start batch validation
-                        await performBatchValidation(words, file.name);
+                        // Add words directly to file upload storage for vocabulary grid
+                        fileUploadStorage['file-vocabulary'] = words;
+
+                        // Update display immediately
+                        updateFileUploadWordsDisplay('file-vocabulary');
+
+                        // Show success message
+                        showFileStatus(`Successfully imported ${words.length} words`, 'success');
+
+                        // Show file upload grids
+                        showFileUploadSection();
                     } else {
                         showFileStatus('No valid words found in file', 'warning');
                     }
                 };
-                
+
                 reader.onerror = () => {
                     showFileStatus('Error reading file', 'error');
                 };
-                
+
                 reader.readAsText(file);
             }
             
+            // ===== OLD VALIDATION CODE - NO LONGER USED =====
+            // This section contains validation functions that are no longer called
+            // since file upload now works like manual entry (no validation)
+            // Keeping commented for reference in case needed for debugging
+
+            /*
             // Global validation state
             let validationResults = {
                 validWords: [],
@@ -4219,15 +3827,25 @@ ${report.invalidWords.map(item => {
                 
                 showFileStatus('Validation report exported successfully', 'success');
             }
+            */
+            // ===== END OLD VALIDATION CODE =====
 
             function showFileStatus(message, type) {
                 fileStatus.textContent = message;
                 fileStatus.className = `mt-4 text-sm text-${type === 'error' ? 'error' : type === 'success' ? 'success' : 'warning'}`;
                 fileStatus.style.display = 'block';
-                
+
                 setTimeout(() => {
                     fileStatus.style.display = 'none';
                 }, 5000);
+            }
+
+            function showFileUploadSection() {
+                const fileUploadWordGroups = document.getElementById('fileUploadWordGroups');
+                if (fileUploadWordGroups) {
+                    fileUploadWordGroups.style.display = 'grid';
+                    fileUploadWordGroups.classList.add('visible');
+                }
             }
         }
 
