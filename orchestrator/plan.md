@@ -552,4 +552,25 @@ Integration with consolidated word data model:
 
 ---
 
+## PHASE 4E: FUTURE FIXES IMPLEMENTATION (2025-09-17)
+**Goal**: Implement remaining fixes from FUTURE_FIXES.md for production polish
+**Duration**: 1-2 days
+**Success Criteria**: Visual consistency across all chip systems, optimized performance
+
+### 4E.1 Fix #3: Lesson Scheduling Word Chip Colors
+**Status**: 🔄 CURRENT TASK
+- **Problem**: Schedule chips use generic black/grey vs activity-based colors in word pool
+- **Solution**: Apply vocabulary/spelling/phonics color themes to schedule chips
+- **Files**: create-lesson.html (CSS + createScheduleWordChip function)
+- **Expected Impact**: Visual consistency across entire lesson creation interface
+
+### 4E.2 Future Enhancements (Pending)
+- Performance monitoring and optimization
+- Advanced error handling
+- Additional accessibility improvements
+
+**Validation Gate**: All chip systems use consistent activity-based color coding
+
+---
+
 **This plan specifically addresses the previous failure points and builds incrementally with validation at each step.**

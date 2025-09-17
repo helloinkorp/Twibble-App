@@ -860,14 +860,34 @@
             z-index: 100;
         }
         
-        .schedule-word-chip.new {
-            border-color: var(--color-black);
-            background: var(--color-black);
+        .schedule-word-chip.new.vocabulary {
+            background: #fefce8;
+            border-color: #fbbf24;
+        }
+
+        .schedule-word-chip.new.spelling {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+
+        .schedule-word-chip.new.phonics {
+            background: #f3e8ff;
+            border-color: #a855f7;
         }
         
-        .schedule-word-chip.review {
-            border-color: var(--color-gray-400);
-            background: var(--color-gray-50);
+        .schedule-word-chip.review.vocabulary {
+            background: #fefce8;
+            border-color: #fbbf24;
+        }
+
+        .schedule-word-chip.review.spelling {
+            background: #ecfdf5;
+            border-color: #10b981;
+        }
+
+        .schedule-word-chip.review.phonics {
+            background: #f3e8ff;
+            border-color: #a855f7;
         }
         
         .word-text {
@@ -876,15 +896,26 @@
             margin-bottom: var(--space-1);
         }
         
-        .schedule-word-chip.new .word-text {
-            color: var(--color-white);
+        .schedule-word-chip.new.vocabulary .word-text,
+        .schedule-word-chip.review.vocabulary .word-text {
+            color: #854d0e;
         }
-        
+
+        .schedule-word-chip.new.spelling .word-text,
+        .schedule-word-chip.review.spelling .word-text {
+            color: #065f46;
+        }
+
+        .schedule-word-chip.new.phonics .word-text,
+        .schedule-word-chip.review.phonics .word-text {
+            color: #7c3aed;
+        }
+
         .schedule-word-chip.new .activities-text {
-            color: var(--color-gray-300);
+            color: var(--color-gray-600);
         }
-        
-        .schedule-word-chip.review .word-text {
+
+        .schedule-word-chip.review .activities-text {
             color: var(--color-gray-600);
         }
         
@@ -4428,8 +4459,9 @@ ${report.invalidWords.map(item => {
         // Create a word chip for scheduling display
         function createScheduleWordChip(wordData, type) {
             const activitiesText = wordData.activities ? wordData.activities.join(', ') : 'vocabulary';
+            const primaryActivity = wordData.activities && wordData.activities.length > 0 ? wordData.activities[0] : 'vocabulary';
             return `
-                <div class="schedule-word-chip ${type}" data-word="${wordData.word}" data-group="${wordData.group}" draggable="true">
+                <div class="schedule-word-chip ${type} ${primaryActivity}" data-word="${wordData.word}" data-group="${wordData.group}" draggable="true">
                     <span class="word-text">${wordData.word}</span>
                     <span class="activities-text">${activitiesText}</span>
                 </div>
