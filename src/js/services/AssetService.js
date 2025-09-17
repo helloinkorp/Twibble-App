@@ -110,20 +110,19 @@ class AssetService {
         try {
             // Initialize cache system first
             await this.initializeCache();
-            
+
             // Load core data
             await Promise.all([
                 this.loadWordData(),
                 this.loadPhonicsData()
             ]);
-            
-            // Start progressive loading after initialization
-            if (this.cache.enabled) {
-                this.startProgressiveLoading();
-            }
-            
+
+            // OPTIMIZATION: Remove aggressive preloading
+            // Progressive loading disabled - assets will be loaded on-demand when lessons are published
+            // This eliminates ~2000 HTTP requests on startup for unused words
+
             this.isInitialized = true;
-            console.log('AssetService initialized successfully with caching');
+            console.log('AssetService initialized successfully (assets loaded on-demand)');
             return true;
         } catch (error) {
             console.error('Failed to initialize AssetService:', error);
@@ -1428,6 +1427,106 @@ class AssetService {
         console.log(`Cleared ${keysToRemove.length} cache items`);
     }
     
+    /**
+     * Load assets for a specific lesson's word list (publish-time loading)
+     * @param {Array<string>} wordList - Array of words to preload assets for
+     * @param {Object} options - Loading options
+     * @returns {Promise<Object>} Loading results with success/failure counts
+     */
+    async loadAssetsForLesson(wordList, options = {}) {
+        if (!this.isInitialized) {
+            throw new Error('AssetService not initialized. Call initialize() first.');
+        }
+
+        if (!Array.isArray(wordList) || wordList.length === 0) {
+            console.warn('AssetService.loadAssetsForLesson: Empty or invalid word list provided');
+            return { success: 0, failed: 0, skipped: 0 };
+        }
+
+        const {
+            concurrent = 5,           // Max concurrent asset loads
+            includeImages = true,
+            includeAudio = true,
+            showProgress = true
+        } = options;
+
+        console.log(`🚀 Loading assets for ${wordList.length} lesson words...`);
+
+        const results = {
+            success: 0,
+            failed: 0,
+            skipped: 0,
+            loadedWords: [],
+            failedWords: []
+        };
+
+        // Process words in batches to avoid overwhelming the network
+        const batchSize = concurrent;
+        for (let i = 0; i < wordList.length; i += batchSize) {
+            const batch = wordList.slice(i, i + batchSize);
+
+            const batchPromises = batch.map(async (word) => {
+                const normalizedWord = word.toLowerCase().trim();
+
+                try {
+                    // Get word data to check if assets are available
+                    const wordData = this.getWordWithAssets(normalizedWord);
+                    if (!wordData) {
+                        console.warn(`Word '${normalizedWord}' not found in database`);
+                        results.failed++;
+                        results.failedWords.push(normalizedWord);
+                        return;
+                    }
+
+                    const assetPromises = [];
+
+                    // Load image asset if available and requested
+                    if (includeImages && wordData.has_image && wordData.image_url) {
+                        assetPromises.push(this.preloadAsset(normalizedWord, 'image', wordData.image_url));
+                    }
+
+                    // Load audio asset if available and requested
+                    if (includeAudio && wordData.has_audio && wordData.audio_url) {
+                        assetPromises.push(this.preloadAsset(normalizedWord, 'audio', wordData.audio_url));
+                    }
+
+                    if (assetPromises.length > 0) {
+                        await Promise.allSettled(assetPromises);
+                        results.success++;
+                        results.loadedWords.push(normalizedWord);
+
+                        if (showProgress && (results.success + results.failed + results.skipped) % 10 === 0) {
+                            console.log(`📦 Asset loading progress: ${results.success + results.failed + results.skipped}/${wordList.length} words processed`);
+                        }
+                    } else {
+                        results.skipped++;
+                    }
+
+                } catch (error) {
+                    console.warn(`Failed to load assets for word '${normalizedWord}':`, error.message);
+                    results.failed++;
+                    results.failedWords.push(normalizedWord);
+                }
+            });
+
+            // Wait for batch completion before processing next batch
+            await Promise.allSettled(batchPromises);
+
+            // Small delay between batches to prevent overwhelming
+            if (i + batchSize < wordList.length) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+        }
+
+        console.log(`✅ Asset loading complete: ${results.success} successful, ${results.failed} failed, ${results.skipped} skipped`);
+
+        if (results.failedWords.length > 0) {
+            console.warn('Words with asset loading failures:', results.failedWords.join(', '));
+        }
+
+        return results;
+    }
+
     /**
      * Get service status and statistics
      * @returns {Object} Service status information

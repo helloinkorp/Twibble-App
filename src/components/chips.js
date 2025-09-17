@@ -429,27 +429,6 @@ class ChipManager {
       chipElement.classList.add('word-valid');
       chipElement.setAttribute('title', `Valid word: ${validationResult.word}`);
       
-      // Add asset indicators if available
-      if (validationResult.hasAssets) {
-        const existingIndicators = chipElement.querySelector('.asset-indicators');
-        if (!existingIndicators) {
-          const indicators = this.createDiv('asset-indicators');
-          
-          if (validationResult.hasAssets.image) {
-            const imageIcon = this.createMaterialIcon('image', 'material-symbols-outlined asset-icon', 'Image available');
-            indicators.appendChild(imageIcon);
-          }
-          
-          if (validationResult.hasAssets.audio) {
-            const audioIcon = this.createMaterialIcon('volume_up', 'material-symbols-outlined asset-icon', 'Audio available');
-            indicators.appendChild(audioIcon);
-          }
-          
-          // Insert indicators before delete button if it exists
-          const deleteBtn = chipElement.querySelector('.delete-btn');
-          this.insertElement(chipElement, indicators, deleteBtn);
-        }
-      }
     } else {
       chipElement.classList.add('word-invalid');
       let title = `Invalid word: ${validationResult.word}`;
@@ -841,21 +820,6 @@ class ChipManager {
     // Word title
     const title = this.createDiv('tooltip-title', wordData.word);
     content.appendChild(title);
-    
-    // Asset indicators
-    const indicators = this.createDiv('asset-indicators');
-    
-    if (wordData.has_image) {
-      const imageIcon = this.createMaterialIcon('image', 'material-symbols-outlined tooltip-icon', 'Image available');
-      indicators.appendChild(imageIcon);
-    }
-    
-    if (wordData.has_audio) {
-      const audioIcon = this.createMaterialIcon('volume_up', 'material-symbols-outlined tooltip-icon', 'Audio available');
-      indicators.appendChild(audioIcon);
-    }
-    
-    content.appendChild(indicators);
     
     // Category and frequency info
     const meta = this.createDiv('tooltip-meta', `${wordData.category} • Level ${wordData.frequency_score}`);

@@ -2071,6 +2071,7 @@
         import { createCtaButton, createSecondaryButton } from '../components/buttons.js';
         import { createTextInput, createNumberInput } from '../components/forms.js';
         import { ChipManager } from '../components/chips.js';
+        import assetService from '../js/services/AssetService.js';
         import { createWordChip } from '../utils/word-chip.js';
         import { createProfileClickHandler } from '../components/profile-modal.js';
         
@@ -4684,59 +4685,103 @@ ${report.invalidWords.map(item => {
         }
 
         // Phase 2: Publish lesson and show sharing options
-        function confirmAndPublishLesson() {
+        async function confirmAndPublishLesson() {
             console.log('=== PHASE 2: PUBLISHING LESSON ===');
-            
-            // Read the current title from the input field
-            const titleInput = document.getElementById('finalLessonTitle');
-            const lessonTitle = titleInput.value.trim() || `Lesson - ${new Date().toLocaleDateString()}`;
-            
-            // Update the title in currentSchedule if needed (for consistency)
-            // This ensures the title is saved with the lesson data
-            
-            // Publish the lesson
-            const lessonId = publishLesson();
-            
-            if (!lessonId) {
-                alert('Failed to publish lesson. Please try again.');
-                return;
+
+            // Show loading state during publish (including asset loading)
+            const publishBtn = document.getElementById('publishLessonBtn');
+            const originalText = publishBtn ? publishBtn.innerHTML : '';
+            if (publishBtn) {
+                publishBtn.disabled = true;
+                publishBtn.innerHTML = '<span class="material-symbols-outlined">hourglass_empty</span> Publishing...';
             }
-            
-            // Update header for published state
-            const summaryTitle = document.querySelector('.summary-title');
-            const summaryDescription = document.querySelector('.summary-description');
-            summaryTitle.textContent = 'Lesson Summary & Sharing';
-            summaryDescription.textContent = 'Your lesson is ready! Share it with students using the QR code or URL below.';
-            
-            // Hide Phase 1 elements
-            document.getElementById('publishConfirmation').style.display = 'none';
-            
-            // Show Phase 2 elements
-            document.getElementById('publishSuccessMessage').style.display = 'block';
-            document.querySelector('.sharing-section').style.display = 'block';
-            document.querySelector('.summary-actions').style.display = 'block';
-            
-            // Generate share URL and QR code
-            generateShareUrlAndQR();
-            
-            console.log('✅ Lesson published and sharing options displayed');
+
+            try {
+                // Read the current title from the input field
+                const titleInput = document.getElementById('finalLessonTitle');
+                const lessonTitle = titleInput.value.trim() || `Lesson - ${new Date().toLocaleDateString()}`;
+
+                // Update the title in currentSchedule if needed (for consistency)
+                // This ensures the title is saved with the lesson data
+
+                // Publish the lesson (now async due to asset loading)
+                const lessonId = await publishLesson();
+
+                if (!lessonId) {
+                    throw new Error('Failed to generate lesson ID');
+                }
+
+                // Update header for published state
+                const summaryTitle = document.querySelector('.summary-title');
+                const summaryDescription = document.querySelector('.summary-description');
+                summaryTitle.textContent = 'Lesson Summary & Sharing';
+                summaryDescription.textContent = 'Your lesson is ready! Share it with students using the QR code or URL below.';
+
+                // Hide Phase 1 elements
+                document.getElementById('publishConfirmation').style.display = 'none';
+
+                // Show Phase 2 elements
+                document.getElementById('publishSuccessMessage').style.display = 'block';
+                document.querySelector('.sharing-section').style.display = 'block';
+                document.querySelector('.summary-actions').style.display = 'block';
+
+                // Generate share URL and QR code
+                generateShareUrlAndQR();
+
+                console.log('✅ Lesson published and sharing options displayed');
+
+            } catch (error) {
+                console.error('❌ Failed to publish lesson:', error);
+                alert('Failed to publish lesson. Please try again.');
+
+                // Restore button state
+                if (publishBtn) {
+                    publishBtn.disabled = false;
+                    publishBtn.innerHTML = originalText;
+                }
+            }
         }
 
-        // Publish lesson to localStorage with validation
-        function publishLesson() {
-            console.log('Publishing lesson...');
-            
+        // Extract all unique words from current schedule
+        function extractWordsFromSchedule(schedule) {
+            const allWords = new Set();
+
+            if (!schedule || typeof schedule !== 'object') {
+                console.warn('extractWordsFromSchedule: Invalid schedule provided');
+                return [];
+            }
+
+            // Iterate through all days in the schedule
+            Object.values(schedule).forEach(day => {
+                if (day && day.newWords && Array.isArray(day.newWords)) {
+                    day.newWords.forEach(word => {
+                        if (typeof word === 'string' && word.trim()) {
+                            allWords.add(word.trim().toLowerCase());
+                        } else if (word && word.word) {
+                            allWords.add(word.word.trim().toLowerCase());
+                        }
+                    });
+                }
+            });
+
+            return Array.from(allWords);
+        }
+
+        // Publish lesson to localStorage with validation and asset loading
+        async function publishLesson() {
+            console.log('📚 Publishing lesson...');
+
             try {
                 // Generate permanent lesson UUID
                 publishedLessonId = generatePermanentLessonId();
-                
+
                 // Calculate lesson stats
                 const stats = calculateLessonStats();
-                
+
                 // Get current lesson title or generate default
                 const titleInput = document.getElementById('finalLessonTitle');
                 const defaultTitle = `Lesson - ${new Date().toLocaleDateString()}`;
-                
+
                 // Create lesson data
                 const lessonData = {
                     id: publishedLessonId,
@@ -4751,16 +4796,46 @@ ${report.invalidWords.map(item => {
                 const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
                 publishedLessons[publishedLessonId] = lessonData;
                 localStorage.setItem('publishedLessons', JSON.stringify(publishedLessons));
-                
+
                 // Verify lesson was actually saved
                 const verification = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
                 if (!verification[publishedLessonId]) {
                     throw new Error('Failed to save lesson to localStorage');
                 }
-                
+
                 console.log('✅ Lesson published successfully with ID:', publishedLessonId);
+
+                // OPTIMIZATION: Load assets for lesson words when published
+                // This replaces aggressive startup preloading with targeted publish-time loading
+                try {
+                    const lessonWords = extractWordsFromSchedule(currentSchedule);
+
+                    if (lessonWords.length > 0) {
+                        console.log(`🚀 Loading assets for ${lessonWords.length} lesson words...`);
+
+                        // Load assets in background - don't block lesson publishing
+                        assetService.loadAssetsForLesson(lessonWords, {
+                            concurrent: 3,          // Conservative concurrent loading
+                            includeImages: true,
+                            includeAudio: true,
+                            showProgress: true
+                        }).then(results => {
+                            console.log(`✅ Asset loading completed: ${results.success} successful, ${results.failed} failed`);
+                        }).catch(error => {
+                            console.warn('⚠️ Asset loading encountered issues:', error);
+                        });
+
+                        console.log('📦 Background asset loading started for lesson words');
+                    } else {
+                        console.warn('No words found in lesson schedule for asset loading');
+                    }
+                } catch (assetError) {
+                    // Don't fail lesson publishing if asset loading has issues
+                    console.warn('⚠️ Asset loading failed, but lesson published successfully:', assetError);
+                }
+
                 return publishedLessonId;
-                
+
             } catch (error) {
                 console.error('❌ Failed to publish lesson:', error);
                 publishedLessonId = null;
