@@ -860,33 +860,19 @@
             z-index: 100;
         }
         
-        .schedule-word-chip.new.vocabulary {
-            background: #fefce8;
+        /* Activity-based background colors (unified for new/review states) */
+        .schedule-word-chip.vocabulary {
+            background: #fefce8; /* Pastel yellow */
             border-color: #fbbf24;
         }
 
-        .schedule-word-chip.new.spelling {
-            background: #ecfdf5;
+        .schedule-word-chip.spelling {
+            background: #ecfdf5; /* Pastel mint */
             border-color: #10b981;
         }
 
-        .schedule-word-chip.new.phonics {
-            background: #f3e8ff;
-            border-color: #a855f7;
-        }
-        
-        .schedule-word-chip.review.vocabulary {
-            background: #fefce8;
-            border-color: #fbbf24;
-        }
-
-        .schedule-word-chip.review.spelling {
-            background: #ecfdf5;
-            border-color: #10b981;
-        }
-
-        .schedule-word-chip.review.phonics {
-            background: #f3e8ff;
+        .schedule-word-chip.phonics {
+            background: #f3e8ff; /* Pastel purple */
             border-color: #a855f7;
         }
         
@@ -896,26 +882,21 @@
             margin-bottom: var(--space-1);
         }
         
-        .schedule-word-chip.new.vocabulary .word-text,
-        .schedule-word-chip.review.vocabulary .word-text {
-            color: #854d0e;
+        /* Activity-based text colors (unified for new/review states) */
+        .schedule-word-chip.vocabulary .word-text {
+            color: #854d0e; /* Dark yellow */
         }
 
-        .schedule-word-chip.new.spelling .word-text,
-        .schedule-word-chip.review.spelling .word-text {
-            color: #065f46;
+        .schedule-word-chip.spelling .word-text {
+            color: #065f46; /* Dark mint */
         }
 
-        .schedule-word-chip.new.phonics .word-text,
-        .schedule-word-chip.review.phonics .word-text {
-            color: #7c3aed;
+        .schedule-word-chip.phonics .word-text {
+            color: #7c3aed; /* Dark purple */
         }
 
-        .schedule-word-chip.new .activities-text {
-            color: var(--color-gray-600);
-        }
-
-        .schedule-word-chip.review .activities-text {
+        /* Activities text color (unified for new/review states) */
+        .schedule-word-chip .activities-text {
             color: var(--color-gray-600);
         }
         
