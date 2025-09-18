@@ -397,11 +397,7 @@
                 
                 <!-- Empty State -->
                 <div id="empty-state" class="empty-state hidden">
-                    <div class="empty-state-icon">school</div>
                     <h2 class="empty-state-title">No Lessons Yet</h2>
-                    <p class="empty-state-text">
-                        Your teacher will share lessons with you. When they do, they'll appear here for you to start learning!
-                    </p>
                 </div>
             </div>
         </main>
@@ -414,6 +410,7 @@
         // Use consolidated navigation system - createHeader is now in NavigationUtils
         import { NavigationManager, NavigationUtils, initializeNavigation } from '../js/navigation.js';
         import { createDayCard } from '../components/cards.js';
+        import { createProfileClickHandler } from '../components/profile-modal.js';
         
         // Initialize navigation and get manager instance
         initializeNavigation();
@@ -651,51 +648,8 @@
                 // Load student lessons from localStorage
                 const lessonsStr = localStorage.getItem('studentLessons');
                 this.studentLessons = lessonsStr ? JSON.parse(lessonsStr) : [];
-                
-                // If no lessons exist, create some sample data for prototype
-                if (this.studentLessons.length === 0) {
-                    this.studentLessons = [
-                        {
-                            id: 'sample-1',
-                            title: 'Animal Adventures',
-                            creator: 'Ms. Anderson',
-                            wordCount: 15,
-                            duration: 25,
-                            totalWords: 15,
-                            completedWords: 8,
-                            totalDays: 5,
-                            currentDay: 3,
-                            completedDays: 2,
-                            dayProgress: [
-                                { day: 1, status: 'completed' },
-                                { day: 2, status: 'completed' },
-                                { day: 3, status: 'current' },
-                                { day: 4, status: 'locked' },
-                                { day: 5, status: 'locked' }
-                            ]
-                        },
-                        {
-                            id: 'sample-2',
-                            title: 'Space Explorers',
-                            creator: 'Mr. Johnson',
-                            wordCount: 12,
-                            duration: 20,
-                            totalWords: 12,
-                            completedWords: 0,
-                            totalDays: 4,
-                            currentDay: 1,
-                            completedDays: 0,
-                            dayProgress: [
-                                { day: 1, status: 'current' },
-                                { day: 2, status: 'locked' },
-                                { day: 3, status: 'locked' },
-                                { day: 4, status: 'locked' }
-                            ]
-                        }
-                    ];
-                    
-                    localStorage.setItem('studentLessons', JSON.stringify(this.studentLessons));
-                }
+
+                // No sample lessons - show empty state when no real lessons exist
             }
 
             setupHeader() {
@@ -711,14 +665,18 @@
                             window.location.href = 'index.html';
                         }
                     },
-                    onProfile: () => {
-                        // Navigate to profile or show profile modal
-                        if (navigationManager) {
-                            navigationManager.goHome();
-                        } else {
-                            window.location.href = 'index.html';
+                    onProfile: createProfileClickHandler(this.userSettings, {
+                        navigationManager: navigationManager,
+                        onReset: () => {
+                            if (navigationManager) {
+                                navigationManager.resetOnboarding();
+                            } else {
+                                localStorage.removeItem('userSettings');
+                                localStorage.removeItem('currentRole');
+                                window.location.href = 'onboarding.html';
+                            }
                         }
-                    },
+                    }),
                     title: ''
                 });
 
