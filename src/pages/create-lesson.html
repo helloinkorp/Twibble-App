@@ -125,7 +125,64 @@
             padding: 0 var(--space-5) var(--space-5);
             border-top: 1px solid var(--color-gray-200);
         }
-        
+
+        /* Specific spacing fix for File Upload accordion content */
+        #fileImportContent {
+            padding: var(--space-6) var(--space-5) var(--space-5);
+        }
+
+        /* Take Photo accordion styling */
+        .photo-options {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-6);
+        }
+
+        .photo-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: var(--space-3);
+            padding: var(--space-6);
+        }
+
+        .photo-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+            min-width: 240px;
+            min-height: 44px;
+            justify-content: center;
+            padding: var(--space-3) var(--space-4);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .photo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .photo-btn .material-symbols-outlined {
+            font-size: 20px;
+            color: inherit;
+        }
+
+        /* Responsive photo options */
+        @media (min-width: 768px) {
+            .photo-options {
+                flex-direction: row;
+                justify-content: center;
+                gap: var(--space-8);
+            }
+
+            .photo-option {
+                flex: 1;
+                max-width: 280px;
+            }
+        }
+
         .accordion-item.active .accordion-content {
             display: block;
         }
@@ -1737,21 +1794,19 @@
                     </div>
                 </div>
 
-                <!-- File Import Section -->
+                <!-- File Upload Section -->
                 <div class="accordion-item" id="fileImportSection">
                     <button class="accordion-header" type="button" aria-expanded="false" aria-controls="fileImportContent">
-                        <span>File Import</span>
+                        <span>File Upload</span>
                         <span class="material-symbols-outlined accordion-icon">keyboard_arrow_down</span>
                     </button>
                     <div class="accordion-content" id="fileImportContent">
-                        <p class="text-secondary mb-4">Import words from text files. Currently supports TXT files only.</p>
-                        
-                        <div class="file-drop-zone" id="fileDropZone">
-                            <input type="file" accept=".txt" id="fileInput" aria-label="Select file to upload">
+                        <label for="fileInput" class="file-drop-zone" id="fileDropZone">
+                            <input type="file" accept=".txt,.pdf" id="fileInput" aria-label="Select TXT or PDF file to upload">
                             <span class="material-symbols-outlined drop-icon">upload_file</span>
-                            <p class="drop-text">Drag and drop a TXT file here</p>
+                            <p class="drop-text">Drag and drop a TXT or PDF file here</p>
                             <p class="drop-subtext">or click to browse files</p>
-                        </div>
+                        </label>
                         
                         <div id="fileStatus" class="mt-4 text-sm" style="display: none;"></div>
                         
@@ -1828,7 +1883,7 @@
                         <!-- Single Add to Lesson Button for File Upload -->
                         <div style="margin-top: var(--space-6); text-align: center;">
                             <button type="button" class="btn btn-secondary add-all-to-lesson-btn" data-entry-type="file-upload">
-                                Add File Upload Words to Lesson
+                                Add to Word Pool
                             </button>
                         </div>
                     </div>
@@ -1837,15 +1892,23 @@
                 <!-- Future Sections Placeholder -->
                 <div class="accordion-item" id="advancedSection">
                     <button class="accordion-header" type="button" aria-expanded="false" aria-controls="advancedContent">
-                        <span>Advanced Options</span>
+                        <span>Take Photo</span>
                         <span class="material-symbols-outlined accordion-icon">keyboard_arrow_down</span>
                     </button>
                     <div class="accordion-content" id="advancedContent">
-                        <p class="text-secondary mb-4">Advanced import options and settings will be available in future updates.</p>
-                        
-                        <div class="empty-state">
-                            <span class="material-symbols-outlined empty-icon">construction</span>
-                            <p class="empty-text">Coming soon: OCR, PDF import, and bulk processing tools</p>
+                        <div class="photo-options">
+                            <div class="photo-option">
+                                <button class="btn-secondary photo-btn">
+                                    <span class="material-symbols-outlined">photo_camera</span>
+                                    Take Photo
+                                </button>
+                            </div>
+                            <div class="photo-option">
+                                <button class="btn-secondary photo-btn">
+                                    <span class="material-symbols-outlined">file_upload</span>
+                                    Upload Photo
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3486,6 +3549,14 @@
                 fileDropZone.classList.remove('dragover');
             });
 
+            // Click handler to open file browser
+            fileDropZone.addEventListener('click', (e) => {
+                if (e.target !== fileInput) {
+                    e.preventDefault();
+                    fileInput.click();
+                }
+            });
+
             fileDropZone.addEventListener('drop', (e) => {
                 e.preventDefault();
                 fileDropZone.classList.remove('dragover');
@@ -3504,38 +3575,184 @@
             });
 
             async function handleFileUpload(file) {
-                if (!file.name.toLowerCase().endsWith('.txt')) {
-                    showFileStatus('Error: Only TXT files are supported', 'error');
+                // Support both TXT and PDF files
+                const fileName = file.name.toLowerCase();
+                const isTxtFile = fileName.endsWith('.txt');
+                const isPdfFile = fileName.endsWith('.pdf');
+
+                if (!isTxtFile && !isPdfFile) {
+                    showFileStatus('Error: Only TXT and PDF files are supported', 'error');
                     return;
                 }
 
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    const content = e.target.result;
-                    const words = parseWords(content);
+                // Show loading state
+                showFileStatus('Processing file...', 'info');
 
-                    if (words.length > 0) {
-                        // Add words directly to file upload storage for vocabulary grid
-                        fileUploadStorage['file-vocabulary'] = words;
+                try {
+                    let text = '';
+                    let wordCount = 0;
 
-                        // Update display immediately
-                        updateFileUploadWordsDisplay('file-vocabulary');
+                    if (isTxtFile) {
+                        // Handle TXT files (existing logic)
+                        text = await readTextFile(file);
+                        const words = parseWords(text);
+                        wordCount = words.length;
 
-                        // Show success message
-                        showFileStatus(`Successfully imported ${words.length} words`, 'success');
+                        if (wordCount > 0) {
+                            // Add words directly to file upload storage for vocabulary grid
+                            fileUploadStorage['file-vocabulary'] = words;
 
-                        // Show file upload grids
-                        showFileUploadSection();
-                    } else {
-                        showFileStatus('No valid words found in file', 'warning');
+                            // Update display immediately
+                            updateFileUploadWordsDisplay('file-vocabulary');
+
+                            // Show success message
+                            showFileStatus(`Successfully uploaded ${wordCount} words from ${file.name}`, 'success');
+
+                            // Show file upload grids
+                            showFileUploadSection();
+                        } else {
+                            showFileStatus('No valid words found in file', 'warning');
+                        }
+
+                    } else if (isPdfFile) {
+                        // Handle PDF files using Netlify function
+                        const result = await processPdfFile(file);
+
+                        if (result.success) {
+                            const words = parseWords(result.text);
+                            wordCount = words.length;
+
+                            if (wordCount > 0) {
+                                // Add words directly to file upload storage for vocabulary grid
+                                fileUploadStorage['file-vocabulary'] = words;
+
+                                // Update display immediately
+                                updateFileUploadWordsDisplay('file-vocabulary');
+
+                                // Show success message
+                                showFileStatus(`Successfully uploaded ${wordCount} words from ${file.name}`, 'success');
+
+                                // Show file upload grids
+                                showFileUploadSection();
+                            } else {
+                                showFileStatus('No valid words found in PDF file', 'warning');
+                            }
+                        } else {
+                            showFileStatus(`PDF Error: ${result.error}`, 'error');
+                        }
                     }
-                };
 
-                reader.onerror = () => {
-                    showFileStatus('Error reading file', 'error');
-                };
+                } catch (error) {
+                    console.error('File processing error:', error);
+                    showFileStatus(`Error processing file: ${error.message}`, 'error');
+                }
+            }
 
-                reader.readAsText(file);
+            // Helper function to read text files
+            function readTextFile(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = () => reject(new Error('Error reading text file'));
+                    reader.readAsText(file);
+                });
+            }
+
+            // Helper function to process PDF files via Netlify function
+            async function processPdfFile(file) {
+                // Try server-side processing first (for production)
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+
+                    const response = await fetch('/.netlify/functions/process-pdf', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        // If 405 error, likely local development - fallback to client-side
+                        if (response.status === 405) {
+                            console.log('Netlify Functions not available, using client-side PDF processing');
+                            return await processClientSidePdf(file);
+                        }
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    return result;
+
+                } catch (error) {
+                    console.error('PDF processing error:', error);
+
+                    // If network error or 405, try client-side fallback
+                    if (error.message.includes('405') || error.message.includes('fetch')) {
+                        console.log('Falling back to client-side PDF processing');
+                        return await processClientSidePdf(file);
+                    }
+
+                    return {
+                        success: false,
+                        error: `Unable to process PDF: ${error.message}`,
+                        text: null,
+                        wordCount: 0
+                    };
+                }
+            }
+
+            // Client-side PDF processing fallback for local development
+            async function processClientSidePdf(file) {
+                try {
+                    // Load PDF.js library dynamically
+                    if (!window.pdfjsLib) {
+                        await loadPdfJs();
+                    }
+
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+                    let fullText = '';
+
+                    // Extract text from all pages
+                    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                        const page = await pdf.getPage(pageNum);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += pageText + ' ';
+                    }
+
+                    const words = parseWords(fullText);
+
+                    return {
+                        success: true,
+                        text: fullText.trim(),
+                        wordCount: words.length,
+                        error: null
+                    };
+
+                } catch (error) {
+                    console.error('Client-side PDF processing error:', error);
+                    return {
+                        success: false,
+                        error: `PDF processing failed: ${error.message}`,
+                        text: null,
+                        wordCount: 0
+                    };
+                }
+            }
+
+            // Load PDF.js library dynamically
+            async function loadPdfJs() {
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+                    script.onload = () => {
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                        resolve();
+                    };
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                });
             }
             
             // ===== OLD VALIDATION CODE - NO LONGER USED =====
@@ -3759,7 +3976,7 @@
                 // Update visual display
                 updateFileUploadWordsDisplay('file-vocabulary');
                 
-                // Keep File Import accordion open
+                // Keep File Upload accordion open
                 const fileSection = document.getElementById('fileImportSection');
                 if (fileSection && !fileSection.classList.contains('active')) {
                     fileSection.querySelector('.accordion-header').click();
@@ -3767,7 +3984,7 @@
                 
                 // Hide validation workflow and show success message
                 document.getElementById('fileValidationWorkflow').style.display = 'none';
-                showFileStatus(`Successfully imported ${successCount} words from ${validationResults.fileName} with ${filterType} filter`, 'success');
+                showFileStatus(`Successfully uploaded ${successCount} words from ${validationResults.fileName} with ${filterType} filter`, 'success');
                 
                 console.log(`File import complete: ${successCount} words imported with filter: ${filterType}`);
             }
@@ -3845,12 +4062,23 @@ ${report.invalidWords.map(item => {
 
             function showFileStatus(message, type) {
                 fileStatus.textContent = message;
-                fileStatus.className = `mt-4 text-sm text-${type === 'error' ? 'error' : type === 'success' ? 'success' : 'warning'}`;
+
+                // Map status types to CSS classes
+                let cssClass = 'warning'; // default fallback
+                if (type === 'error') cssClass = 'error';
+                else if (type === 'success') cssClass = 'success';
+                else if (type === 'info') cssClass = 'secondary';
+                else if (type === 'warning') cssClass = 'warning';
+
+                fileStatus.className = `mt-4 text-sm text-${cssClass}`;
                 fileStatus.style.display = 'block';
 
-                setTimeout(() => {
-                    fileStatus.style.display = 'none';
-                }, 5000);
+                // Auto-hide after timeout (except for loading states)
+                if (type !== 'info') {
+                    setTimeout(() => {
+                        fileStatus.style.display = 'none';
+                    }, 5000);
+                }
             }
 
             function showFileUploadSection() {

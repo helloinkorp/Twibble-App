@@ -110,6 +110,31 @@
             color: var(--color-gray-600);
             margin-bottom: var(--space-1);
         }
+
+        .lesson-delete-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--color-gray-300);
+            background: var(--color-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--color-gray-500);
+            transition: all var(--transition-base);
+            flex-shrink: 0;
+        }
+
+        .lesson-delete-btn:hover {
+            background: var(--color-gray-50);
+            border-color: var(--color-gray-400);
+            color: var(--color-gray-700);
+        }
+
+        .lesson-delete-btn:active {
+            transform: scale(0.95);
+        }
         
         .lesson-meta {
             display: flex;
@@ -714,6 +739,9 @@
                             <div class="lesson-creator">Created by ${lesson.creator}</div>
                             <h3 class="lesson-title">${lesson.title}</h3>
                         </div>
+                        <button class="lesson-delete-btn" data-lesson-id="${lesson.id}" aria-label="Delete lesson">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
                     </div>
                     
                     <div class="lesson-meta">
@@ -805,6 +833,14 @@
                         }
                     });
                 });
+
+                // Delete button click
+                const deleteButton = card.querySelector('.lesson-delete-btn');
+                if (deleteButton) {
+                    deleteButton.addEventListener('click', () => {
+                        this.deleteLessonWithConfirmation(lesson.id, lesson.title);
+                    });
+                }
             }
 
             navigateToDay(lessonId, day) {
@@ -823,6 +859,26 @@
                     // Navigate to current day
                     this.navigateToDay(lessonId, lesson.currentDay);
                 }
+            }
+
+            deleteLessonWithConfirmation(lessonId, lessonTitle) {
+                // Show confirmation dialog
+                const confirmed = confirm(`Are you sure you want to delete "${lessonTitle}"?\n\nThis will remove all your progress for this lesson.`);
+
+                if (confirmed) {
+                    this.deleteLesson(lessonId);
+                }
+            }
+
+            deleteLesson(lessonId) {
+                // Remove lesson from localStorage
+                this.studentLessons = this.studentLessons.filter(lesson => lesson.id !== lessonId);
+                localStorage.setItem('studentLessons', JSON.stringify(this.studentLessons));
+
+                // Update the display
+                this.renderLessons();
+
+                console.log(`✅ Lesson ${lessonId} deleted successfully`);
             }
 
             showContent() {

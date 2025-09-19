@@ -330,6 +330,8 @@
             width: 90%;
             transform: scale(0.9);
             transition: transform var(--transition-base);
+            display: flex;
+            flex-direction: column;
         }
         
         .modal-overlay.show .modal-content {
@@ -364,11 +366,24 @@
             background: var(--color-gray-100);
         }
         
+        .modal-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
         .modal-actions {
             display: flex;
             gap: var(--space-3);
             justify-content: flex-end;
             margin-top: var(--space-6);
+        }
+
+        /* Modal-specific card styling for vertical layout */
+        .modal-body .card-soft {
+            margin-top: var(--space-4);
+            margin-bottom: 0;
         }
         
         /* Loading state */
@@ -495,7 +510,7 @@
                 <div class="modal-body">
                     <p>Generate QR codes and sharing links for students.</p>
                     <p class="text-secondary">Students will be able to access lessons through QR codes or direct links.</p>
-                    <div class="card-soft" style="margin-top: var(--space-4);">
+                    <div class="card-soft">
                         <p class="text-small mb-2"><strong>Lesson ID:</strong> <code id="lesson-id-placeholder">TWB-2024-001</code></p>
                         <p class="text-small mb-0"><strong>Share URL:</strong> <code>https://twibble.app/lesson/TWB-2024-001</code></p>
                     </div>
@@ -519,7 +534,7 @@
                 <div class="modal-body">
                     <p>Are you sure you want to delete this lesson?</p>
                     <p class="text-secondary">This action cannot be undone. All student progress for this lesson will be lost.</p>
-                    <div id="delete-lesson-info" class="card-soft" style="margin-top: var(--space-4);">
+                    <div id="delete-lesson-info" class="card-soft">
                         <p class="font-medium mb-2" id="delete-lesson-title">Lesson Title</p>
                         <p class="text-small text-secondary mb-0" id="delete-lesson-details">Details will be shown here</p>
                     </div>
@@ -538,6 +553,8 @@
     <script type="module">
         // Use consolidated navigation system - createHeader is now in NavigationUtils
         import { NavigationManager, NavigationUtils, initializeNavigation } from '../js/navigation.js';
+        import { createProfileClickHandler } from '../components/profile-modal.js';
+        import assetService from '../js/services/AssetService.js';
         
         // Initialize navigation and get manager instance
         initializeNavigation();
@@ -606,14 +623,18 @@
                             window.location.href = 'index.html';
                         }
                     },
-                    onProfile: () => {
-                        // Profile functionality - redirect to role selection for now
-                        if (navigationManager) {
-                            navigationManager.goHome();
-                        } else {
-                            window.location.href = 'index.html';
+                    onProfile: createProfileClickHandler(this.userSettings, {
+                        navigationManager: navigationManager,
+                        onReset: () => {
+                            if (navigationManager) {
+                                navigationManager.resetOnboarding();
+                            } else {
+                                localStorage.removeItem('userSettings');
+                                localStorage.removeItem('currentRole');
+                                window.location.href = 'onboarding.html';
+                            }
                         }
-                    },
+                    }),
                     title: ''
                 });
 
@@ -642,46 +663,60 @@
             }
 
             loadLessons() {
-                // Sample lesson data for prototype
-                this.lessons = [
-                    {
-                        id: 'lesson-001',
-                        title: 'Animal Words',
-                        wordCount: 15,
-                        date: 'Today',
-                        created: new Date().toISOString(),
-                        activities: {
-                            vocab: { enabled: true, completed: true },
-                            spelling: { enabled: true, completed: false },
-                            phonics: { enabled: true, completed: true }
-                        }
-                    },
-                    {
-                        id: 'lesson-002',
-                        title: 'Colors and Shapes',
-                        wordCount: 12,
-                        date: 'Yesterday',
-                        created: new Date(Date.now() - 86400000).toISOString(),
-                        activities: {
-                            vocab: { enabled: true, completed: true },
-                            spelling: { enabled: true, completed: true },
-                            phonics: { enabled: false, completed: false }
-                        }
-                    },
-                    {
-                        id: 'lesson-003',
-                        title: 'Family Members',
-                        wordCount: 8,
-                        date: '3 days ago',
-                        created: new Date(Date.now() - 259200000).toISOString(),
-                        activities: {
-                            vocab: { enabled: true, completed: true },
-                            spelling: { enabled: true, completed: true },
-                            phonics: { enabled: true, completed: true }
+                // Load real lessons from localStorage
+                const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+
+                // Transform lessons from object to array and format for display
+                this.lessons = Object.values(publishedLessons).map(lesson => {
+                    // Calculate word count from schedule
+                    let wordCount = 0;
+                    if (lesson.schedule && lesson.schedule.days) {
+                        wordCount = lesson.schedule.days.reduce((total, day) => {
+                            return total + (day.words ? day.words.length : 0);
+                        }, 0);
+                    }
+
+                    // Format date for display
+                    let dateDisplay = 'Unknown';
+                    if (lesson.createdAt) {
+                        const createdDate = new Date(lesson.createdAt);
+                        const today = new Date();
+                        const diffTime = today - createdDate;
+                        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+                        if (diffDays === 0) {
+                            dateDisplay = 'Today';
+                        } else if (diffDays === 1) {
+                            dateDisplay = 'Yesterday';
+                        } else if (diffDays < 7) {
+                            dateDisplay = `${diffDays} days ago`;
+                        } else {
+                            dateDisplay = createdDate.toLocaleDateString();
                         }
                     }
-                ];
-                
+
+                    // Create activity indicators based on available activities
+                    // For now, assume all activities are enabled and not completed
+                    // This matches the expected structure for existing methods
+                    const activities = {
+                        vocab: { enabled: true, completed: false },
+                        spelling: { enabled: true, completed: false },
+                        phonics: { enabled: true, completed: false }
+                    };
+
+                    return {
+                        id: lesson.id,
+                        title: lesson.title || 'Untitled Lesson',
+                        wordCount: wordCount,
+                        date: dateDisplay,
+                        created: lesson.createdAt,
+                        activities: activities
+                    };
+                });
+
+                // Sort lessons by creation date (newest first)
+                this.lessons.sort((a, b) => new Date(b.created) - new Date(a.created));
+
                 this.renderLessons();
             }
 
@@ -820,14 +855,13 @@
 
             handleLessonAction(action, lessonId) {
                 this.selectedLesson = this.lessons.find(l => l.id === lessonId);
-                
+
                 switch (action) {
                     case 'edit':
                         this.showModal('edit-modal');
                         break;
                     case 'share':
-                        this.showModal('share-modal');
-                        document.getElementById('lesson-id-placeholder').textContent = lessonId.toUpperCase();
+                        this.prepareAndShareLesson(lessonId);
                         break;
                     case 'delete':
                         this.showModal('delete-modal');
@@ -836,6 +870,73 @@
                     default:
                         console.log('Unknown action:', action);
                 }
+            }
+
+            // Prepare lesson for sharing by loading assets and showing share modal
+            async prepareAndShareLesson(lessonId) {
+                try {
+                    // Show share modal immediately
+                    this.showModal('share-modal');
+                    document.getElementById('lesson-id-placeholder').textContent = lessonId.toUpperCase();
+
+                    // Load lesson from localStorage to get word data
+                    const publishedLessons = JSON.parse(localStorage.getItem('publishedLessons') || '{}');
+                    const lessonData = publishedLessons[lessonId];
+
+                    if (!lessonData || !lessonData.schedule) {
+                        console.warn(`Lesson ${lessonId} not found or has no schedule data`);
+                        return;
+                    }
+
+                    // Extract words from lesson schedule
+                    const lessonWords = this.extractWordsFromLessonSchedule(lessonData.schedule);
+
+                    if (lessonWords.length > 0) {
+                        console.log(`🚀 Preloading assets for shared lesson: ${lessonWords.length} words`);
+
+                        // Load assets in background for better student experience
+                        assetService.loadAssetsForLesson(lessonWords, {
+                            concurrent: 3,
+                            includeImages: true,
+                            includeAudio: true,
+                            showProgress: true
+                        }).then(results => {
+                            console.log(`✅ Share preparation complete: ${results.success} assets loaded`);
+                        }).catch(error => {
+                            console.warn('⚠️ Asset preloading had issues (lesson still shareable):', error);
+                        });
+                    }
+
+                } catch (error) {
+                    console.error('Error preparing lesson for sharing:', error);
+                    // Still show the share modal even if asset loading fails
+                    this.showModal('share-modal');
+                    document.getElementById('lesson-id-placeholder').textContent = lessonId.toUpperCase();
+                }
+            }
+
+            // Extract words from lesson schedule data
+            extractWordsFromLessonSchedule(schedule) {
+                const allWords = new Set();
+
+                if (!schedule || typeof schedule !== 'object') {
+                    return [];
+                }
+
+                // Iterate through all days in the schedule
+                Object.values(schedule).forEach(day => {
+                    if (day && day.newWords && Array.isArray(day.newWords)) {
+                        day.newWords.forEach(word => {
+                            if (typeof word === 'string' && word.trim()) {
+                                allWords.add(word.trim().toLowerCase());
+                            } else if (word && word.word) {
+                                allWords.add(word.word.trim().toLowerCase());
+                            }
+                        });
+                    }
+                });
+
+                return Array.from(allWords);
             }
 
             populateDeleteModal() {

@@ -563,3 +563,68 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
+
+/* ===================================================================
+   PHOTO OPTIONS SECTION (TAKE PHOTO ACCORDION)
+   ================================================================ */
+
+.photo-options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.photo-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--color-card-bg-soft);
+    border: 1px solid var(--color-gray-200);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.photo-option:hover {
+    background: var(--color-gray-50);
+    border-color: var(--color-gray-300);
+    box-shadow: var(--shadow-sm);
+}
+
+.photo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 240px;
+    min-height: 44px;
+    justify-content: center;
+    padding: var(--space-3) var(--space-4);
+}
+
+.photo-btn .material-symbols-outlined {
+    font-size: 20px;
+    color: inherit;
+}
+
+.photo-option .text-secondary {
+    font-size: var(--font-size-sm);
+    margin: 0;
+    color: var(--color-gray-600);
+    font-weight: var(--font-weight-normal);
+}
+
+/* Responsive photo options */
+@media (min-width: 768px) {
+    .photo-options {
+        flex-direction: row;
+        justify-content: center;
+        gap: var(--space-8);
+    }
+
+    .photo-option {
+        flex: 1;
+        max-width: 280px;
+    }
+}
