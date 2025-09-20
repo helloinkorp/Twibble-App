@@ -131,7 +131,13 @@
       "mcp__playwright__browser_drag",
       "Read(//c/Users/USER/Desktop/Twibble/**)",
       "Bash(netstat:*)",
-      "mcp__playwright__browser_file_upload"
+      "mcp__playwright__browser_file_upload",
+      "Bash(git ls-tree:*)",
+      "Bash(git pull:*)",
+      "Bash(git log:*)",
+      "Bash(git fsck:*)",
+      "Bash(git reflog:*)",
+      "Bash(git for-each-ref:*)"
     ],
     "deny": [],
     "ask": []
